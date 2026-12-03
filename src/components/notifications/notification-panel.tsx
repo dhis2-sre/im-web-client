@@ -7,6 +7,7 @@ import type { NotificationEvent } from '../../utils/visible-notifications.ts'
 import { MomentFromNow } from '../moment-from-now.tsx'
 import { StatusDot } from '../status/status-dot.tsx'
 import type { Status } from '../status/statuses.ts'
+import { backupText } from './backup-text.ts'
 import styles from './notification-panel.module.css'
 
 type EventStatus = NotificationEvent['data']['status']
@@ -66,7 +67,7 @@ const NotificationItem: FC<NotificationItemProps> = ({ event, linked, onMarkRead
     const [errorExpanded, setErrorExpanded] = useState(false)
     const { notification, data } = event
     const { name, to } = subject(event)
-    const title = `${OUTCOMES[event.kind][data.status]}: ${name}`
+    const title = (event.kind === 'database-save' && backupText(name, data.status)) || `${OUTCOMES[event.kind][data.status]}: ${name}`
 
     return (
         <li className={styles.item}>

@@ -9,6 +9,8 @@ import '@fontsource/roboto/700.css'
 import { ReactElement } from 'react'
 import { createBrowserRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router-dom'
 import { Alerts, AuthProvider, ErrorView, Layout, NotificationsProvider, PublicLayout, StacksProvider } from '../components/index.ts'
+import { BackendGaps } from '../prototype/backend-gaps.tsx'
+import { InstanceTabsLab } from '../prototype/instance-tabs/instance-tabs-lab.tsx'
 import { ClusterDetails } from '../views/clusters/cluster-details.tsx'
 import { ClustersList } from '../views/clusters/clusters-list.tsx'
 import { DatabaseDetails } from '../views/databases/database-details.tsx'
@@ -77,6 +79,8 @@ if (location.hostname === 'play.dhis2.org') {
                             <Route path="/groups/:name" element={<GroupDetails />} />
                             <Route path="/users" element={<UsersList />} />
                             <Route path="/users/:id" element={<UserDetails />} />
+                            <Route path="/prototype/gaps" element={<BackendGaps />} />
+                            <Route path="/prototype/instance-tabs/:id" element={<InstanceTabsLab />} />
                         </Route>
                     </Route>
                 </Route>

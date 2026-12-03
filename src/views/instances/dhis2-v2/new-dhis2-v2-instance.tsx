@@ -62,7 +62,16 @@ export const NewDhis2V2Instance: FC = () => {
                     </div>
                 )}
             </Form>
-            {bulk && <BulkDeployModal group={bulk.values.groupName} values={bulk.values} initialPrefix={bulk.values.name ?? ''} onCancel={closeBulk} onDeploy={startBulk} />}
+            {bulk && (
+                <BulkDeployModal
+                    group={bulk.values.groupName}
+                    values={bulk.values}
+                    initialPrefix={bulk.values.name ?? ''}
+                    onCancel={closeBulk}
+                    onDeploy={startBulk}
+                    editingIgnored={Boolean(bulk.values.editDatabase)}
+                />
+            )}
         </Page>
     )
 }

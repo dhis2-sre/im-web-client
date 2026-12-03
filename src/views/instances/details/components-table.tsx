@@ -21,9 +21,8 @@ export const ComponentsTable: FC<{
     namespace?: string
     instanceName?: string
     groupId?: number
-    groupName?: string
     onChanged: () => void
-}> = ({ instanceId, stackName, components, parametersByComponent, namespace, instanceName, groupId, groupName, onChanged }) => {
+}> = ({ instanceId, stackName, components, parametersByComponent, namespace, instanceName, groupId, onChanged }) => {
     /* Held here rather than in the row's menu, which goes away with its replica's row when the pod is
      * replaced, while the log should carry on. The component is looked up by name so it stays live. */
     const [open, setOpen] = useState<{ component: string; tab: ComponentTab; replica?: string }>()
@@ -33,14 +32,12 @@ export const ComponentsTable: FC<{
     const operations = (component: InstanceComponent, replica?: InstanceComponentReplica, replicaOnly?: boolean) => (
         <ComponentOperationsMenu
             instanceId={instanceId}
-            stackName={stackName}
             component={component}
             replica={replica}
             replicaOnly={replicaOnly}
             namespace={namespace}
             instanceName={instanceName}
             groupId={groupId}
-            groupName={groupName}
             onChanged={onChanged}
             onShowLogs={(shown) => setOpen({ component: component.name, tab: 'logs', replica: shown.name })}
         />

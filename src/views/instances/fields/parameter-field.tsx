@@ -25,6 +25,8 @@ import {
     Dhis2StackName,
 } from '../parameters.ts'
 import { BooleanParameterCheckbox } from './boolean-parameter-checkbox.tsx'
+import { EditDatabaseCheckbox } from './edit-database-checkbox.tsx'
+import styles from './fields.module.css'
 import { ImageRepositorySelect } from './image-repository-select.tsx'
 import { ImageTagSelect } from './image-tag-select.tsx'
 import { ImmutableDatabaseField } from './immutable-database-field.tsx'
@@ -86,6 +88,12 @@ export const ParameterField: FC<ParameterFieldProps> = ({ stackId, displayName, 
         case IMAGE_REPOSITORY:
             return <ImageRepositorySelect displayName={displayName} stackId={stackId} />
         case DATABASE_ID:
+            return (
+                <div className={styles.databaseField}>
+                    <IntergrationParameterSelect stackId={stackId} parameterName={parameterName} displayName={displayName} />
+                    <EditDatabaseCheckbox stackId={stackId} />
+                </div>
+            )
         case IMAGE_PULL_POLICY:
         case WORKER_IMAGE_PULL_POLICY:
             return <IntergrationParameterSelect stackId={stackId} parameterName={parameterName} displayName={displayName} />

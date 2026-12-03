@@ -4,18 +4,20 @@ import { useState } from 'react'
 import type { FC } from 'react'
 import { Breadcrumbs, FilterFields, GroupFilter, ListPage, MomentFromNow, OnlyMineFilter, SearchFilter } from '../../components/index.ts'
 import type { Crumb, ListColumn } from '../../components/index.ts'
-import type { Database, GroupsWithDatabases } from '../../types/index.ts'
 import { DatabaseActionsMenu } from './database-actions-menu.tsx'
 import { FilestoreMarker, LockMarker } from './database-markers.tsx'
 import { buildFlattenedList, buildTree, getNodeByPath } from './database-tree-utils.ts'
 import styles from './databases-list.module.css'
+import { instanceCount } from './managed-database.ts'
+import type { ManagedDatabase } from './managed-database.ts'
 import { UploadButton } from './upload-button.tsx'
 import { useDatabases } from './use-databases.ts'
+import type { GroupWithManagedDatabases } from './use-databases.ts'
 
 const VIEW_MODE_KEY = 'databaseViewMode'
 
 /* A row is a database, or in the tree view a folder: a group, or a path segment within one. */
-type DatabaseRow = { key: string; name: string; href: string; database?: Database }
+type DatabaseRow = { key: string; name: string; href: string; database?: ManagedDatabase }
 
 /* Folder links keep the search, so opening a folder doesn't clear it. */
 const treeHref = (query: string, group?: string, path?: string) => {
@@ -37,7 +39,7 @@ const treeHref = (query: string, group?: string, path?: string) => {
  * size once the dump is uploaded, so a record without a URL is a save still running, or one that never
  * finished: there is nothing to deploy or download. A size of 0 is a record from before sizes were
  * kept, since even an empty dump has a gzip or archive header. */
-const DatabaseSize: FC<{ database: Database }> = ({ database }) => {
+const DatabaseSize: FC<{ database: ManagedDatabase }> = ({ database }) => {
     if (!database.url) {
         return (
             <span className={styles.noFile} title="The save is still running or never finished, so there's nothing to deploy or download.">
@@ -59,10 +61,10 @@ const DatabaseSize: FC<{ database: Database }> = ({ database }) => {
     )
 }
 
-const databaseRow = (database: Database, name = database.name): DatabaseRow => ({ key: `db-${database.id}`, name, href: `/databases/${database.id}`, database })
+const databaseRow = (database: ManagedDatabase, name = database.name): DatabaseRow => ({ key: `db-${database.id}`, name, href: `/databases/${database.id}`, database })
 
 const fromDatabase =
-    <V,>(value: (database: Database) => V, fallback: V) =>
+    <V,>(value: (database: ManagedDatabase) => V, fallback: V) =>
     (row: DatabaseRow) =>
         row.database ? value(row.database) : fallback
 
@@ -93,10 +95,17 @@ const columns: ListColumn<DatabaseRow>[] = [
         align: 'right',
     },
     {
-        key: 'updated',
-        label: 'Updated',
-        render: fromDatabase((db) => <MomentFromNow date={db.updatedAt} />, null),
-        sortValue: fromDatabase((db) => db.updatedAt ?? '', ''),
+        key: 'changed',
+        label: 'Changed',
+        render: fromDatabase((db) => <MomentFromNow date={db.contentUpdatedAt ?? db.updatedAt} />, null),
+        sortValue: fromDatabase((db) => db.contentUpdatedAt ?? db.updatedAt ?? '', ''),
+        nowrap: true,
+    },
+    {
+        key: 'usedBy',
+        label: 'Used by',
+        render: fromDatabase((db) => (db.usedBy ? instanceCount(db.usedBy) : <span className={styles.unknown}>Not in use</span>), null),
+        sortValue: fromDatabase((db) => db.usedBy ?? 0, 0),
         nowrap: true,
     },
     {
@@ -109,7 +118,7 @@ const columns: ListColumn<DatabaseRow>[] = [
     },
     {
         key: 'lock',
-        label: 'Locked',
+        label: 'Editing',
         render: fromDatabase((db) => (db.lock ? <LockMarker lock={db.lock} /> : null), null),
         sortValue: fromDatabase((db) => Number(!!db.lock), 0),
         nowrap: true,
@@ -121,7 +130,7 @@ const columns: ListColumn<DatabaseRow>[] = [
  * then the folders and databases at a path within one group. The breadcrumb follows the parameters
  * alone, so it is in place while the rows load. */
 const treeView = (
-    groups: GroupsWithDatabases[] | undefined,
+    groups: GroupWithManagedDatabases[] | undefined,
     { group, path, query }: { group: string | null; path: string; query: string }
 ): { crumbs: Crumb[]; rows?: DatabaseRow[] } => {
     const href = (inGroup?: string, atPath?: string) => treeHref(query, inGroup, atPath)
@@ -161,6 +170,9 @@ const readViewMode = () => {
 export const DatabasesList: FC = () => {
     const { params, groups, groupNames, group, setGroup, clearFilters, total, error, loading, refetch, onlyMine, setOnlyMine, searchTerm, setSearchTerm } = useDatabases()
     const [tree, setTree] = useState<boolean>(readViewMode)
+    /* A backup is an ordinary database filed under backups/, so the flat list leaves them out until asked
+     * for them. The tree keeps them in their folder. */
+    const [showBackups, setShowBackups] = useState(false)
     const refresh = () => void refetch()
 
     const toggleTree = (next: boolean) => {
@@ -186,6 +198,7 @@ export const DatabasesList: FC = () => {
                         <GroupFilter groups={groupNames} selected={group} onChange={setGroup} />
                     </FilterFields>
                     <Checkbox dense checked={tree} label="Tree view" onChange={({ checked }) => toggleTree(checked)} />
+                    {!tree && <Checkbox dense checked={showBackups} label="Backups" onChange={({ checked }) => setShowBackups(checked)} />}
                     <OnlyMineFilter checked={onlyMine} onChange={setOnlyMine} />
                 </>
             }
@@ -197,7 +210,12 @@ export const DatabasesList: FC = () => {
                     ? undefined
                     : groups
                           ?.filter((candidate) => !group || candidate.name === group)
-                          .map((candidate) => ({ key: candidate.name, title: candidate.name, rows: candidate.databases.map((db) => databaseRow(db)) }))
+                          .map((candidate) => ({
+                              key: candidate.name,
+                              title: candidate.name,
+                              rows: candidate.databases.filter((db) => showBackups || !db.backupOf).map((db) => databaseRow(db)),
+                          }))
+                          .filter((candidate) => candidate.rows.length > 0)
             }
             rowKey={(row) => row.key}
             rowHref={(row) => row.href}
