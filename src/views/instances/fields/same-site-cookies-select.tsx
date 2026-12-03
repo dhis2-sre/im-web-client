@@ -4,33 +4,15 @@ import { useField } from 'react-final-form'
 import { mapStringToValueLabel } from './map-string-to-value-label.tsx'
 import { ParameterFieldProps } from './parameter-field.tsx'
 
-type SameSiteCookieOption = 'strict' | 'lax' | 'none' | ''
-
-const sameSiteCookieOptions: Array<SameSiteCookieOption> = ['strict', 'lax', 'none']
-const isValidOption = (input: unknown): boolean => typeof input === 'string' && input.length > 0 && sameSiteCookieOptions.includes(input as SameSiteCookieOption)
-const parseSelected = (value: unknown, initalValue: unknown): SameSiteCookieOption => {
-    if (isValidOption(value)) {
-        return value as SameSiteCookieOption
-    } else if (isValidOption(initalValue)) {
-        return initalValue as SameSiteCookieOption
-    } else {
-        return ''
-    }
-}
-
-export const SameSiteCookiesSelect: FC<ParameterFieldProps> = ({ displayName, parameterName, stackId }) => {
+export const SameSiteCookiesSelect: FC<ParameterFieldProps> = ({ displayName, parameterName, stackId, allowedValues = [] }) => {
     const fieldName = `${stackId}.${parameterName}`
     const { meta, input } = useField(fieldName, {
         subscription: { initial: true, value: true },
         validate: hasValue,
     })
-    const options = useMemo(() => {
-        if (!meta.initial) {
-            return []
-        }
-        return sameSiteCookieOptions.map(mapStringToValueLabel)
-    }, [meta.initial])
-    const selected: SameSiteCookieOption = parseSelected(input.value, meta.initial)
+    const options = useMemo(() => (meta.initial ? allowedValues.map(mapStringToValueLabel) : []), [meta.initial, allowedValues])
+    const isAllowed = (value: unknown): value is string => typeof value === 'string' && allowedValues.includes(value)
+    const selected = isAllowed(input.value) ? input.value : isAllowed(meta.initial) ? meta.initial : ''
     const showWarning = selected === 'none'
 
     return (

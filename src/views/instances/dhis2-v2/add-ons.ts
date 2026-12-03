@@ -1,5 +1,5 @@
 import type { GroupedParameters } from '../../../hooks/use-grouped-stack-parameters.ts'
-import type { StackCompanion, StackEndpoint, StackParameterCondition } from '../../../types/index.ts'
+import type { StackCompanion, StackEndpoint, Condition } from '../../../types/index.ts'
 
 /* An optional part of an instance, switched on by a 'true'/'false' parameter the stack marks as an add-on.
  * What it brings is whatever the stack gates on that parameter: a companion stack, sections of the main
@@ -14,7 +14,7 @@ export type AddOn = {
     pathSuffix?: string
 }
 
-const switchedOnBy = (parameter: string, when?: StackParameterCondition) => when?.parameter === parameter && when.equals === 'true'
+const switchedOnBy = (parameter: string, when?: Condition) => when?.parameter === parameter && when.equals === 'true'
 
 /* The parameters the stack offers as add-ons, in the stack's order, each with what it switches on. */
 export const findAddOns = (groups: GroupedParameters[], companions: StackCompanion[], endpoints: StackEndpoint[]): AddOn[] =>

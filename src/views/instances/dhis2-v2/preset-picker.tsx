@@ -4,9 +4,9 @@ import type { FC } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, useFormState } from 'react-final-form'
 import { ConfirmationModal, useActionAlert } from '../../../components/index.ts'
-import { useAuthAxios } from '../../../hooks/index.ts'
-import type { Deployment, GroupsWithDatabases } from '../../../types/index.ts'
-import { presetSummary } from '../../presets/preset-summary.ts'
+import { useAuthAxios, useStack } from '../../../hooks/index.ts'
+import type { BulkDeploymentNameAvailability, Deployment, GroupsWithDatabases } from '../../../types/index.ts'
+import { presetAddOns, presetSummary } from '../../presets/preset-summary.ts'
 import styles from '../styles.module.css'
 import { presetFormValues } from './preset-values.ts'
 
@@ -26,8 +26,9 @@ const restart = (form: FormApi, values: AnyObject) => {
 
 /* Databases are resolved from one list rather than a request per preset; an unknown id shows as itself. */
 const PresetLabel: FC<{ preset: Deployment; mainStackName: string; databaseLabels: Map<string, string> }> = ({ preset, mainStackName, databaseLabels }) => {
-    const { version, databaseId, storage, companions } = presetSummary(preset, mainStackName)
-    const details = [version, databaseLabels.get(databaseId) ?? databaseId, storage, ...companions].filter(Boolean)
+    const { version, databaseId, storage } = presetSummary(preset, mainStackName)
+    const addOns = presetAddOns(preset, useStack(mainStackName).stack)
+    const details = [version, databaseLabels.get(databaseId) ?? databaseId, storage, ...addOns].filter(Boolean)
 
     return (
         <span className={styles.presetItem}>
@@ -64,15 +65,14 @@ export const FillFromPreset: FC<{ presets?: Deployment[]; mainStackName: string;
     const [pending, setPending] = useState<string>()
     const [status, setStatus] = useState<string>()
     const [{ loading }, fetchPreset] = useAuthAxios<Deployment>({ method: 'GET' }, { manual: true, autoCancel: false })
-    const [, fetchAvailability] = useAuthAxios<{ names: string[]; taken: string[] }>({ method: 'GET', url: '/deployments/bulk/availability' }, { manual: true, autoCancel: false })
+    const [, fetchAvailability] = useAuthAxios<BulkDeploymentNameAvailability>({ method: 'GET', url: '/deployments/bulk/availability' }, { manual: true, autoCancel: false })
 
     /* The preset's name numbered from 1, skipping numbers the group's instances already use. If the check fails, the name field's own check flags a taken name. */
     const firstFreeName = useCallback(
         async ({ name, groupName }: Deployment) => {
             try {
-                const { data } = await fetchAvailability({ params: { group: groupName, prefix: name, count: 50 } })
-                const taken = new Set(data.taken)
-                return data.names.find((candidate) => !taken.has(candidate)) ?? `${name}-1`
+                const { data } = await fetchAvailability({ params: { group: groupName, prefix: name, count: 1 } })
+                return data.firstAvailable ?? `${name}-1`
             } catch {
                 return `${name}-1`
             }

@@ -1,0 +1,18 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+export type BulkDeploymentNameAvailability = {
+    /**
+     * FirstAvailable is the first of prefix-1 to prefix-maxCount that is a valid name and free in the group, whatever the count, so a client can suggest a numbered name. It is left out when there is none.
+     */
+    firstAvailable?: string;
+    /**
+     * MaxCount is the most deployments one bulk deploy creates.
+     */
+    maxCount?: number;
+    names?: Array<string>;
+    reason?: string;
+    taken?: Array<string>;
+};
+

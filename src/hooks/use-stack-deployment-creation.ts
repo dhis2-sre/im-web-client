@@ -3,7 +3,7 @@ import { FORM_ERROR } from 'final-form'
 import type { AnyObject } from 'final-form'
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { Deployment, SaveDeploymentRequest, SaveInstanceRequest, SavePresetRequest, StackCompanion } from '../types/index.ts'
+import type { BulkDeployRequest, Deployment, SaveDeploymentRequest, SaveInstanceRequest, SavePresetRequest, StackCompanion } from '../types/index.ts'
 import { errorMessage } from '../utils/error-message.ts'
 import { buildBulkFromPresetRequest, buildEditPresetRequest, buildFromPresetRequest, creationParameters } from './preset-payloads.ts'
 import { useAuthAxios } from './use-auth-axios.ts'
@@ -14,11 +14,10 @@ export type DeploymentStep = { stackName: string; status: DeploymentStepStatus }
 export type BulkDeployment = { id: number; name: string }
 /* A refused bulk deploy created nothing. Any other failure, a lost reply or a server error, may have come after the deployments were created. */
 export type BulkDeployError = { message: string; refused: boolean }
-type BulkDeployRequest = { prefix: string; count: number; group: string; description?: string; ttl?: number; instances: SaveInstanceRequest[] }
 
-/* A stack counts as running while its instance is being registered, and registered once the call
- * returns. Deploying is what happens after that, asynchronously, and is watched on the details page
- * rather than here. */
+/* Every stack counts as running while the deployment and its instances are being created, which is
+ * one request, and as created once it returns. Deploying is what happens after that, asynchronously,
+ * and is watched on the details page rather than here. */
 const SETTLED_PAUSE_MS = 800
 
 const deploymentFields = (values: AnyObject) => ({ name: values.name, group: values.groupName, description: values.description, ttl: values.ttl })
@@ -28,8 +27,8 @@ const presetFailure = (error: unknown) => {
     return { error: errorMessage(error) }
 }
 
-/* Creates a deployment with an instance of the given stack plus any opted-in companion stacks and
- * deploys it. Only the listed parameters are sent for the main stack, so values entered in sections
+/* Creates a deployment with an instance of the given stack plus any opted-in companion stacks, in
+ * one request so a refused instance leaves nothing behind, and deploys it. Only the listed parameters are sent for the main stack, so values entered in sections
  * that a visibility condition later hid never reach the backend. A companion is included while the
  * condition the stack gates it on holds, since that condition is the opt-in, and a companion
  * declared without one is always included, the same reading the form renders by. Only parameters
@@ -95,18 +94,14 @@ export const useStackDeploymentCreation = (stackName: string, getIncludedParamet
     const createDeployment = useCallback(
         async (values: AnyObject) => {
             const instances = buildInstances(values)
-            setSteps(instances.map((instance) => ({ stackName: instance.stackName ?? '', status: 'pending' })))
+            const names = instances.map((instance) => instance.stackName ?? '')
+            setSteps(names.map((name) => ({ stackName: name, status: 'pending' })))
 
             try {
-                const deploymentPayload: SaveDeploymentRequest = deploymentFields(values)
-                const { data: deployment } = await executePost({ data: deploymentPayload })
-
-                for (const instance of instances) {
-                    setStatus([instance.stackName ?? ''], 'running')
-                    await executePost({ url: `/deployments/${deployment.id}/instance`, data: instance })
-                    setStatus([instance.stackName ?? ''], 'success')
-                }
-
+                setStatus(names, 'running')
+                const data: SaveDeploymentRequest = { ...deploymentFields(values), instances }
+                const { data: deployment } = await executePost({ data })
+                setStatus(names, 'success')
                 await deployAndOpen(deployment.id)
                 return undefined
             } catch (error) {

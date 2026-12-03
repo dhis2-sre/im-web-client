@@ -6,7 +6,8 @@
 const startPattern = /^[a-z]$/
 const endPattern = /^[a-z0-9]$/
 const interiorPattern = /^[-a-z0-9]+$/
-const maxLength = 63 - 'database-postgresql-0'.length
+/* A deployment's names are derived from its own and the longest that can still deploy depends on its group, so the availability check sets that limit and says what it is. */
+const maxLength = 63
 
 export const validateDnsLabel = (value = '') => {
     if (typeof value !== 'string') {

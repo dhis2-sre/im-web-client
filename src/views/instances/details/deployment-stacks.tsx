@@ -2,13 +2,13 @@ import type { FC } from 'react'
 import { deployStatus, ItemPanel, ItemPanelList, NonIdealState, Panel } from '../../../components/index.ts'
 import type { LiveComponents } from '../../../hooks/use-live-components.ts'
 import { useStacks } from '../../../hooks/use-stacks.ts'
-import { Deployment, DeploymentInstance, DeploymentInstanceComponents, DeploymentInstanceDeployState } from '../../../types/index.ts'
+import { Deployment, DeploymentInstance, DeploymentInstanceComponents } from '../../../types/index.ts'
 import { endpointUrl, ownEndpoint } from '../../../utils/stack-endpoints.ts'
 import { deploymentStatus } from '../list/component-health.ts'
 import { InstanceComponentsSection } from './instance-components-section.tsx'
 import { InstanceUrl } from './instance-url.tsx'
 
-type Stack = DeploymentInstance & DeploymentInstanceDeployState
+type Stack = DeploymentInstance
 
 const StackComponents: FC<{ stack: Stack; live?: DeploymentInstanceComponents; components: LiveComponents }> = ({
     stack,

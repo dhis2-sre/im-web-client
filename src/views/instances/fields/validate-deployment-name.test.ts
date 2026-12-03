@@ -10,11 +10,11 @@ describe('createDeploymentNameValidator', () => {
     })
 
     test('reports a taken name and remembers the answer', async () => {
-        const fetchAvailability = jest.fn().mockResolvedValue({ available: false, reason: 'taken' })
+        const fetchAvailability = jest.fn().mockResolvedValue({ available: false, reason: 'a deployment named "abc" already exists in group "group"' })
         const validate = createDeploymentNameValidator(fetchAvailability, 0)
 
-        await expect(validate('abc', { groupName: 'group' })).resolves.toBe('taken')
-        expect(validate('abc', { groupName: 'group' })).toBe('taken')
+        await expect(validate('abc', { groupName: 'group' })).resolves.toBe('Another instance in this group has this name')
+        expect(validate('abc', { groupName: 'group' })).toBe('Another instance in this group has this name')
         expect(fetchAvailability).toHaveBeenCalledTimes(1)
         expect(fetchAvailability).toHaveBeenCalledWith('group', 'abc')
     })

@@ -20,6 +20,8 @@ export type Notification = {
     kind: string
     data: string
     read: boolean
+    /* Whether the deployment or database the notification is about still exists and the user may open it. Absent for other kinds. */
+    subjectAccessible?: boolean
 }
 
 export type NotificationKind = 'database-save' | 'filestore-backup'
