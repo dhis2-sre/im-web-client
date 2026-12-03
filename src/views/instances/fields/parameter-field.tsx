@@ -66,6 +66,11 @@ export const ParameterField: FC<ParameterFieldProps> = ({ stackId, displayName, 
         case DATABASE_ID:
             return <IntergrationParameterSelect stackId={stackId} parameterName={parameterName} displayName={displayName} />
         case SAME_SITE_COOKIES:
+            if (!allowedValues?.length) {
+                return (
+                    <TextParameterInput stackId={stackId} parameterName={parameterName} displayName={displayName} sensitive={sensitive} required={required} formMode={formMode} />
+                )
+            }
             return <SameSiteCookiesSelect stackId={stackId} parameterName={parameterName} displayName={displayName} allowedValues={allowedValues} />
         case PGADMIN_USERNAME:
             return (
@@ -95,7 +100,7 @@ export const ParameterField: FC<ParameterFieldProps> = ({ stackId, displayName, 
             return <TextareaParameter stackId={stackId} parameterName={parameterName} displayName={displayName} sensitive={sensitive} formMode={formMode} />
         default:
             if (allowedValues?.length) {
-                return <AllowedValuesSelect stackId={stackId} parameterName={parameterName} displayName={displayName} allowedValues={allowedValues} />
+                return <AllowedValuesSelect stackId={stackId} parameterName={parameterName} displayName={displayName} allowedValues={allowedValues} required={required} />
             }
             return <TextParameterInput stackId={stackId} parameterName={parameterName} displayName={displayName} sensitive={sensitive} required={required} formMode={formMode} />
     }

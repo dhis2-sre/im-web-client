@@ -14,7 +14,7 @@ const CRITICAL_OPTIONS = { critical: true }
 
 export const NotificationBell: FC = () => {
     const [open, setOpen] = useState(false)
-    const { notifications, unreadCount, onSseEvent, markRead, markAllRead } = useNotificationsContext()
+    const { notifications, unreadCount, onSseEvent, refresh, markRead, markAllRead } = useNotificationsContext()
 
     const { show: showSuccess } = useAlert(alertMessage, SUCCESS_OPTIONS)
     const { show: showError } = useAlert(alertMessage, CRITICAL_OPTIONS)
@@ -32,7 +32,14 @@ export const NotificationBell: FC = () => {
         [onSseEvent, showSuccess, showError]
     )
 
-    const toggle = useCallback(() => setOpen((v) => !v), [])
+    /* Nothing tells the list when an instance or database is deleted, so it is reloaded on opening to
+     * know which rows still lead somewhere. */
+    const toggle = useCallback(() => {
+        if (!open) {
+            void refresh()
+        }
+        setOpen(!open)
+    }, [open, refresh])
     const close = useCallback(() => setOpen(false), [])
 
     /* A failed mark-read puts the row back, so say why rather than leave the click looking ignored. */

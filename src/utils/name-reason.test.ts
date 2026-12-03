@@ -1,4 +1,4 @@
-import { nameReason, prefixReason } from './name-reason.ts'
+import { nameReason, nameRefusal, prefixReason } from './name-reason.ts'
 
 describe('nameReason', () => {
     test.each([
@@ -22,5 +22,16 @@ describe('prefixReason', () => {
 
     test('passes other reasons through with a capital', () => {
         expect(prefixReason('something new', 2)).toBe('Something new')
+    })
+})
+
+describe('nameRefusal', () => {
+    test("puts a refusal about the name in the form's words", () => {
+        expect(nameRefusal('a preset named "x" already exists in group "play"')).toBe('Another preset in this group has this name')
+        expect(nameRefusal('name must be at most 31 characters in group "play"')).toBe('Use 31 characters or fewer')
+    })
+
+    test('leaves any other refusal as the server said it', () => {
+        expect(nameRefusal('DATABASE_SIZE must be at most 10 characters')).toBe('DATABASE_SIZE must be at most 10 characters')
     })
 })

@@ -1,5 +1,5 @@
 import type { AnyObject } from 'final-form'
-import { nameReason } from './name-reason.ts'
+import { nameReason } from '../../../utils/name-reason.ts'
 import { validateDnsLabel } from './validate-dns-label.ts'
 
 export type DeploymentNameAvailability = { available: boolean; reason?: string }

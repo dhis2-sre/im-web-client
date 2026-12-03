@@ -8,9 +8,7 @@ import { deploymentStatus } from '../list/component-health.ts'
 import { InstanceComponentsSection } from './instance-components-section.tsx'
 import { InstanceUrl } from './instance-url.tsx'
 
-type Stack = DeploymentInstance
-
-const StackComponents: FC<{ stack: Stack; live?: DeploymentInstanceComponents; components: LiveComponents }> = ({
+const StackComponents: FC<{ stack: DeploymentInstance; live?: DeploymentInstanceComponents; components: LiveComponents }> = ({
     stack,
     live,
     components: { instances, loading, error, refetch },
@@ -37,7 +35,7 @@ const StackComponents: FC<{ stack: Stack; live?: DeploymentInstanceComponents; c
 export const DeploymentStacks: FC<{ deployment: Deployment; components: LiveComponents }> = ({ deployment, components }) => {
     const { instances } = components
     const { stacks: definitions } = useStacks()
-    const stacks = (deployment.instances ?? []) as Stack[]
+    const stacks = deployment.instances ?? []
 
     if (stacks.length === 0) {
         return (

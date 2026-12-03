@@ -4,11 +4,12 @@ import { Field, useField } from 'react-final-form'
 import { mapStringToValueLabel } from './map-string-to-value-label.tsx'
 
 /* A parameter the stack limits to a list of values, offered as exactly that list. */
-export const AllowedValuesSelect: FC<{ displayName: string; parameterName: string; stackId: string; allowedValues: string[] }> = ({
+export const AllowedValuesSelect: FC<{ displayName: string; parameterName: string; stackId: string; allowedValues: string[]; required?: boolean }> = ({
     displayName,
     parameterName,
     stackId,
     allowedValues,
+    required,
 }) => {
     const fieldName = `${stackId}.${parameterName}`
     const {
@@ -22,5 +23,15 @@ export const AllowedValuesSelect: FC<{ displayName: string; parameterName: strin
         return value && !allowedValues.includes(value) ? [...listed, mapStringToValueLabel(value)] : listed
     }, [allowedValues, value])
 
-    return <Field required name={fieldName} label={displayName} component={SingleSelectFieldFF} filterable={options.length > 7} options={options} validate={hasValue} />
+    return (
+        <Field
+            required={required}
+            name={fieldName}
+            label={displayName}
+            component={SingleSelectFieldFF}
+            filterable={options.length > 7}
+            options={options}
+            validate={required ? hasValue : undefined}
+        />
+    )
 }

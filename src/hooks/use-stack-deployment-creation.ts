@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { BulkDeployRequest, Deployment, SaveDeploymentRequest, SaveInstanceRequest, SavePresetRequest, StackCompanion } from '../types/index.ts'
 import { errorMessage } from '../utils/error-message.ts'
+import { nameRefusal } from '../utils/name-reason.ts'
 import { buildBulkFromPresetRequest, buildEditPresetRequest, buildFromPresetRequest, creationParameters } from './preset-payloads.ts'
 import { useAuthAxios } from './use-auth-axios.ts'
 import { useStacks } from './use-stacks.ts'
@@ -88,7 +89,7 @@ export const useStackDeploymentCreation = (stackName: string, getIncludedParamet
     const creationFailure = useCallback((error: unknown) => {
         console.error(error)
         setSteps((current) => current.map((step) => (step.status === 'running' ? { ...step, status: 'error' } : step)))
-        return { [FORM_ERROR]: errorMessage(error) }
+        return { [FORM_ERROR]: nameRefusal(errorMessage(error)) }
     }, [])
 
     const createDeployment = useCallback(

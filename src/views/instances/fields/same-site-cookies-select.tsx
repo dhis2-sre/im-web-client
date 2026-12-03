@@ -4,7 +4,9 @@ import { useField } from 'react-final-form'
 import { mapStringToValueLabel } from './map-string-to-value-label.tsx'
 import { ParameterFieldProps } from './parameter-field.tsx'
 
-export const SameSiteCookiesSelect: FC<ParameterFieldProps> = ({ displayName, parameterName, stackId, allowedValues = [] }) => {
+const NONE: string[] = []
+
+export const SameSiteCookiesSelect: FC<ParameterFieldProps> = ({ displayName, parameterName, stackId, allowedValues = NONE }) => {
     const fieldName = `${stackId}.${parameterName}`
     const { meta, input } = useField(fieldName, {
         subscription: { initial: true, value: true },

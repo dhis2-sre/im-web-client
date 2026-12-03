@@ -7,13 +7,15 @@ const maxLength = (reason: string) => reason.match(/must be at most (\d+) charac
 
 const capitalised = (reason: string) => reason.charAt(0).toUpperCase() + reason.slice(1)
 
+const TAKEN = /^an? (deployment|instance|preset) named ".*" already exists/
+
 /* Why one name can't be used. */
 export const nameReason = (reason: string) => {
     const max = maxLength(reason)
     if (max && !reason.includes('lowercase')) {
         return `Use ${max} characters or fewer`
     }
-    const taken = reason.match(/^an? (deployment|instance|preset) named ".*" already exists/)
+    const taken = reason.match(TAKEN)
     if (taken) {
         return `Another ${taken[1] === 'preset' ? 'preset' : 'instance'} in this group has this name`
     }
@@ -22,6 +24,9 @@ export const nameReason = (reason: string) => {
     }
     return capitalised(reason)
 }
+
+/* A refused create or save in the form's words when it is about the name, and as the server said it otherwise. */
+export const nameRefusal = (message: string) => (message.startsWith('name must ') || TAKEN.test(message) ? nameReason(message) : message)
 
 /* Why a bulk deploy can't number its names from the prefix. Its longest name is prefix-count, so a
  * limit on names is a limit on the prefix less the dash and the largest number. */

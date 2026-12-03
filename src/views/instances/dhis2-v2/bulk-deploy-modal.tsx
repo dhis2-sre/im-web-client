@@ -6,7 +6,8 @@ import { useDebounce } from 'use-debounce'
 import { useAuthAxios } from '../../../hooks/index.ts'
 import type { BulkDeployError } from '../../../hooks/use-stack-deployment-creation.ts'
 import type { BulkDeploymentNameAvailability, ClusterResources } from '../../../types/index.ts'
-import { prefixReason } from '../fields/name-reason.ts'
+import { errorMessage } from '../../../utils/error-message.ts'
+import { prefixReason } from '../../../utils/name-reason.ts'
 import styles from '../styles.module.css'
 import { formatGi, isBusy, listNames, perInstanceResources } from './bulk-summary.ts'
 
@@ -41,10 +42,12 @@ export const BulkDeployModal: FC<{
         { manual: !ready, useCache: false }
     )
     useEffect(() => {
-        if (availability?.maxCount) {
-            setMaxCount(availability.maxCount)
+        /* A count sent before the first answer can be over it, and the refusal says what it is. */
+        const max = availability?.maxCount ?? Number(error ? errorMessage(error).match(/count must be at most (\d+)/)?.[1] : undefined)
+        if (max) {
+            setMaxCount(max)
         }
-    }, [availability?.maxCount])
+    }, [availability?.maxCount, error])
     const current =
         ready && checkedPrefix === prefix && checkedCount === count && !loading && !error && availability?.names?.length === count && availability.names[0] === `${prefix}-1`
             ? availability
@@ -109,7 +112,7 @@ export const BulkDeployModal: FC<{
                         </NoticeBox>
                     )}
                 </div>
-                {error && !loading && (
+                {error && !loading && !!count && (
                     <NoticeBox dense error>
                         Couldn&apos;t check the names: {error.message}
                     </NoticeBox>
