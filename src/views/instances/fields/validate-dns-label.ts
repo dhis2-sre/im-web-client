@@ -6,7 +6,7 @@
 const startPattern = /^[a-z]$/
 const endPattern = /^[a-z0-9]$/
 const interiorPattern = /^[-a-z0-9]+$/
-/* A deployment's names are derived from its own and the longest that can still deploy depends on its group, so the availability check sets that limit and says what it is. */
+/* The longest name a group allows is shorter and comes with each availability check. */
 const maxLength = 63
 
 export const validateDnsLabel = (value = '') => {

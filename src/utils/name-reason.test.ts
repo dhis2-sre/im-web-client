@@ -16,12 +16,14 @@ describe('nameReason', () => {
 })
 
 describe('prefixReason', () => {
-    test('leaves room for the dash and the largest number', () => {
-        expect(prefixReason('"bbb-10" isn\'t a valid name: name must be at most 31 characters in group "play"', 10)).toBe('Use a prefix of 28 characters or fewer')
+    test('asks for the name format', () => {
+        expect(prefixReason("\"Bbb-1\" isn't a valid name: name must consist of lowercase letters, digits and '-', start with a letter and end with a letter or digit")).toBe(
+            'Use only lowercase letters, numbers and hyphens, starting with a letter and ending with a letter or number'
+        )
     })
 
     test('passes other reasons through with a capital', () => {
-        expect(prefixReason('something new', 2)).toBe('Something new')
+        expect(prefixReason('something new')).toBe('Something new')
     })
 })
 

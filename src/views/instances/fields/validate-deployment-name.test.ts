@@ -40,6 +40,17 @@ describe('createDeploymentNameValidator', () => {
         expect(fetchAvailability).toHaveBeenCalledWith('group', 'abc')
     })
 
+    test("learns the group's limit and refuses a longer name without asking", async () => {
+        const fetchAvailability = jest.fn().mockResolvedValue({ available: true, maxLength: 5 })
+        const onMaxLength = jest.fn()
+        const validate = createDeploymentNameValidator(fetchAvailability, 0, onMaxLength)
+
+        await expect(validate('abc', { groupName: 'group' })).resolves.toBeUndefined()
+        expect(onMaxLength).toHaveBeenCalledWith('group', 5)
+        expect(validate('abcdef', { groupName: 'group' })).toBe('Use 5 characters or fewer')
+        expect(fetchAvailability).toHaveBeenCalledTimes(1)
+    })
+
     test('lets the name through when the check itself fails', async () => {
         const fetchAvailability = jest.fn().mockRejectedValue(new Error('network'))
         const validate = createDeploymentNameValidator(fetchAvailability, 0)

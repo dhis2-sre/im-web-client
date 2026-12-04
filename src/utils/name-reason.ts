@@ -28,15 +28,5 @@ export const nameReason = (reason: string) => {
 /* A refused create or save in the form's words when it is about the name, and as the server said it otherwise. */
 export const nameRefusal = (message: string) => (message.startsWith('name must ') || TAKEN.test(message) ? nameReason(message) : message)
 
-/* Why a bulk deploy can't number its names from the prefix. Its longest name is prefix-count, so a
- * limit on names is a limit on the prefix less the dash and the largest number. */
-export const prefixReason = (reason: string, count: number) => {
-    const max = maxLength(reason.replace(/^".*" isn't a valid name: /, ''))
-    if (max && !reason.includes('lowercase')) {
-        return `Use a prefix of ${Number(max) - `-${count}`.length} characters or fewer`
-    }
-    if (reason.includes('lowercase')) {
-        return FORMAT
-    }
-    return capitalised(reason)
-}
+/* Why a bulk deploy can't number its names from the prefix, when the prefix fits the group's limit. */
+export const prefixReason = (reason: string) => (reason.includes('lowercase') ? FORMAT : capitalised(reason))

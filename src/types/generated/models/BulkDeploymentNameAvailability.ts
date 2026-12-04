@@ -11,6 +11,10 @@ export type BulkDeploymentNameAvailability = {
      * MaxCount is the most deployments one bulk deploy creates.
      */
     maxCount?: number;
+    /**
+     * MaxPrefixLength is the longest prefix the group allows for the requested count, so a form can count and cap what is typed.
+     */
+    maxPrefixLength?: number;
     names?: Array<string>;
     reason?: string;
     taken?: Array<string>;

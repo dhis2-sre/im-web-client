@@ -29,8 +29,9 @@ export const BulkDeployModal: FC<{
     const [countInput, setCountInput] = useState('2')
     const [deploying, setDeploying] = useState(false)
     const [deployError, setDeployError] = useState<BulkDeployError>()
-    /* Kept from the last check that answered, so a count over it is flagged without asking again. */
+    /* Kept from the last check that answered, so a count over it is flagged without asking again and the prefix can be counted while the next check is on its way. */
     const [maxCount, setMaxCount] = useState<number>()
+    const [maxPrefixLength, setMaxPrefixLength] = useState<number>()
     const count = parseCount(countInput, maxCount)
     const [{ data: resources }] = useAuthAxios<ClusterResources>(`/groups/${encodeURIComponent(group)}/resources`, { useCache: false })
     const each = perInstanceResources(values)
@@ -48,11 +49,17 @@ export const BulkDeployModal: FC<{
             setMaxCount(max)
         }
     }, [availability?.maxCount, error])
+    useEffect(() => {
+        if (availability?.maxPrefixLength) {
+            setMaxPrefixLength(availability.maxPrefixLength)
+        }
+    }, [availability?.maxPrefixLength])
     const current =
         ready && checkedPrefix === prefix && checkedCount === count && !loading && !error && availability?.names?.length === count && availability.names[0] === `${prefix}-1`
             ? availability
             : undefined
     const taken = current?.taken ?? []
+    const prefixTooLong = !!current?.maxPrefixLength && prefix.length > current.maxPrefixLength
     const canDeploy = !!current && !current.reason && taken.length === 0 && !deploying
 
     const deploy = async () => {
@@ -69,7 +76,14 @@ export const BulkDeployModal: FC<{
             <ModalTitle>Create several instances</ModalTitle>
             <ModalContent>
                 <div className={styles.bulkFields}>
-                    <InputField label="Name prefix" value={prefix} onChange={({ value }) => setPrefix(value ?? '')} required className={styles.bulkPrefix} />
+                    <InputField
+                        label="Name prefix"
+                        value={prefix}
+                        onChange={({ value }) => setPrefix(value ?? '')}
+                        helpText={maxPrefixLength && prefix ? `${prefix.length} / ${maxPrefixLength}` : undefined}
+                        required
+                        className={styles.bulkPrefix}
+                    />
                     <InputField
                         label="How many"
                         type="number"
@@ -103,7 +117,7 @@ export const BulkDeployModal: FC<{
                     )}
                     {current && current.reason && (
                         <NoticeBox dense error>
-                            {prefixReason(current.reason, count ?? 1)}
+                            {prefixTooLong ? `Use a prefix of ${current.maxPrefixLength} characters or fewer` : prefixReason(current.reason)}
                         </NoticeBox>
                     )}
                     {taken.length > 0 && (
