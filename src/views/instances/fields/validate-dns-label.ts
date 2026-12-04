@@ -6,7 +6,8 @@
 const startPattern = /^[a-z]$/
 const endPattern = /^[a-z0-9]$/
 const interiorPattern = /^[-a-z0-9]+$/
-const maxLength = 63 - 'database-postgresql-0'.length
+/* The longest name a group allows is shorter and comes with each availability check. */
+const maxLength = 63
 
 export const validateDnsLabel = (value = '') => {
     if (typeof value !== 'string') {

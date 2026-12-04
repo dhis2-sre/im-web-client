@@ -1,15 +1,9 @@
 import { DHIS2_STACK } from '../../constants.ts'
-import type { Deployment } from '../../types/index.ts'
-
-const COMPANION_FLAGS: [string, string][] = [
-    ['ENABLE_PGADMIN', 'pgAdmin'],
-    ['ENABLE_DORIS', 'Doris'],
-    ['DEPLOY_CHAP', 'CHAP'],
-]
+import type { Deployment, Stack } from '../../types/index.ts'
 
 export const presetMainInstance = (preset: Deployment, mainStackName = DHIS2_STACK) => preset.instances?.find((instance) => instance.stackName === mainStackName)
 
-/* The settings that tell presets apart at a glance: the DHIS2 version, the database it starts from, where files are kept and which companions come along. */
+/* The settings that tell presets apart at a glance: the DHIS2 version, the database it starts from and where files are kept. */
 export const presetSummary = (preset: Deployment, mainStackName = DHIS2_STACK) => {
     const parameters = presetMainInstance(preset, mainStackName)?.parameters ?? {}
     const valueOf = (name: string) => parameters[name]?.value ?? ''
@@ -18,6 +12,14 @@ export const presetSummary = (preset: Deployment, mainStackName = DHIS2_STACK) =
         version: valueOf('IMAGE_TAG'),
         databaseId: valueOf('DATABASE_ID'),
         storage: valueOf('STORAGE_TYPE'),
-        companions: COMPANION_FLAGS.filter(([parameter]) => valueOf(parameter) === 'true').map(([, name]) => name),
     }
+}
+
+/* The add-ons a preset switches on, named as the main stack names them and in its order. */
+export const presetAddOns = (preset: Deployment, mainStack: Stack | undefined) => {
+    const parameters = presetMainInstance(preset, mainStack?.name)?.parameters ?? {}
+    return (mainStack?.parameters ?? [])
+        .filter((parameter) => parameter.addOn && parameters[parameter.parameterName ?? '']?.value === 'true')
+        .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))
+        .map((parameter) => parameter.displayName ?? parameter.parameterName ?? '')
 }

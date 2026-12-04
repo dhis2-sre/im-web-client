@@ -1,18 +1,18 @@
 import type { AnyObject } from 'final-form'
 import { useCallback, useMemo } from 'react'
-import { StackParameterGroup, StackParameterWithGroup } from '../types/index.ts'
+import { StackParameterGroup, StackParameter } from '../types/index.ts'
 import { useStack, useStacks } from './use-stacks.ts'
 
 export type GroupedParameters = {
     group: StackParameterGroup
-    parameters: StackParameterWithGroup[]
+    parameters: StackParameter[]
 }
 
 /* Stacks without declared groups render as a single flat section. */
 const FLAT_GROUP: StackParameterGroup = { name: '', title: 'Parameters' }
 
 /* The values a stack's parameters start with, where it declares one. Consumed parameters are the server's to fill. */
-export const parameterDefaults = (parameters: StackParameterWithGroup[] = []) =>
+export const parameterDefaults = (parameters: StackParameter[] = []) =>
     parameters.reduce<Record<string, string>>((defaults, parameter) => {
         if (parameter.parameterName && parameter.defaultValue !== undefined && !parameter.consumed) {
             defaults[parameter.parameterName] = parameter.defaultValue

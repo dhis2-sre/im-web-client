@@ -1,4 +1,4 @@
-import { DeploymentInstanceParameters, StackParameterGroup, StackWithParameterGroups } from '../types/index.ts'
+import { DeploymentInstanceParameters, StackParameterGroup, Stack } from '../types/index.ts'
 
 export type ParameterEntry = {
     name: string
@@ -26,7 +26,7 @@ const conditionHolds = (group: StackParameterGroup, parameters: DeploymentInstan
  * dropped instead of shown as noise. */
 export const groupParametersByComponent = (
     instanceParameters: DeploymentInstanceParameters | undefined,
-    stack: StackWithParameterGroups | undefined,
+    stack: Stack | undefined,
     componentNames: string[]
 ): GroupedComponentParameters => {
     if (!instanceParameters) {

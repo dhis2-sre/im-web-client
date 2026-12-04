@@ -5,11 +5,11 @@ import { Link, useParams } from 'react-router-dom'
 import { HiddenValue, ItemPanel, ItemPanelList, MetaFact, MetaLine, Page, Panel } from '../../components/index.ts'
 import type { PageError } from '../../components/index.ts'
 import { useStack } from '../../hooks/index.ts'
-import { StackParameterWithGroup, StackWithParameterGroups } from '../../types/index.ts'
+import { StackParameter, Stack } from '../../types/index.ts'
 import { groupStackParameters } from '../../utils/stack-parameter-groups.ts'
 
 /* How much it asks for and which stacks it cannot run without. */
-const stackFacts = (stack: StackWithParameterGroups): Record<string, ReactNode> => ({
+const stackFacts = (stack: Stack): Record<string, ReactNode> => ({
     parameters: (
         <MetaFact icon={<IconList16 />}>
             {stack.parameters?.length ?? 0} {stack.parameters?.length === 1 ? 'parameter' : 'parameters'}
@@ -30,7 +30,7 @@ const stackFacts = (stack: StackWithParameterGroups): Record<string, ReactNode> 
     ),
 })
 
-const ParametersTable: FC<{ parameters: StackParameterWithGroup[] }> = ({ parameters }) => (
+const ParametersTable: FC<{ parameters: StackParameter[] }> = ({ parameters }) => (
     <DataTable>
         <DataTableHead>
             <DataTableRow>

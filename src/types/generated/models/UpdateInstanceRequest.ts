@@ -1,10 +1,10 @@
 /* generated using openapi-typescript-codegen -- do not edit */
 /* istanbul ignore file */
 /* tslint:disable */
-
-import type { parameters } from './parameters';
+/* eslint-disable */
+import type { Parameters } from './Parameters';
 export type UpdateInstanceRequest = {
-    parameters?: parameters;
+    parameters?: Parameters;
     public?: boolean;
 };
 

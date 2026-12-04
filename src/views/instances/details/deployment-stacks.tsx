@@ -2,15 +2,13 @@ import type { FC } from 'react'
 import { deployStatus, ItemPanel, ItemPanelList, NonIdealState, Panel } from '../../../components/index.ts'
 import type { LiveComponents } from '../../../hooks/use-live-components.ts'
 import { useStacks } from '../../../hooks/use-stacks.ts'
-import { Deployment, DeploymentInstance, DeploymentInstanceComponents, DeploymentInstanceDeployState } from '../../../types/index.ts'
+import { Deployment, DeploymentInstance, DeploymentInstanceComponents } from '../../../types/index.ts'
 import { endpointUrl, ownEndpoint } from '../../../utils/stack-endpoints.ts'
 import { deploymentStatus } from '../list/component-health.ts'
 import { InstanceComponentsSection } from './instance-components-section.tsx'
 import { InstanceUrl } from './instance-url.tsx'
 
-type Stack = DeploymentInstance & DeploymentInstanceDeployState
-
-const StackComponents: FC<{ stack: Stack; live?: DeploymentInstanceComponents; components: LiveComponents }> = ({
+const StackComponents: FC<{ stack: DeploymentInstance; live?: DeploymentInstanceComponents; components: LiveComponents }> = ({
     stack,
     live,
     components: { instances, loading, error, refetch },
@@ -37,7 +35,7 @@ const StackComponents: FC<{ stack: Stack; live?: DeploymentInstanceComponents; c
 export const DeploymentStacks: FC<{ deployment: Deployment; components: LiveComponents }> = ({ deployment, components }) => {
     const { instances } = components
     const { stacks: definitions } = useStacks()
-    const stacks = (deployment.instances ?? []) as Stack[]
+    const stacks = deployment.instances ?? []
 
     if (stacks.length === 0) {
         return (

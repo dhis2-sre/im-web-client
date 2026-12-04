@@ -1,7 +1,7 @@
-import { DeploymentInstanceParameters, StackWithParameterGroups } from '../types/index.ts'
+import { DeploymentInstanceParameters, Stack } from '../types/index.ts'
 import { groupParametersByComponent } from './component-parameters.ts'
 
-const dhis2V2Stack: StackWithParameterGroups = {
+const dhis2V2Stack: Stack = {
     name: 'dhis2-v2',
     parameterGroups: [
         { name: 'dhis2', title: 'DHIS 2 Core' },
@@ -62,7 +62,7 @@ describe('groupParametersByComponent', () => {
     })
 
     it('gives a single component stack every parameter, groups or not', () => {
-        const ungrouped: StackWithParameterGroups = {
+        const ungrouped: Stack = {
             name: 'dhis2-core',
             parameters: [{ parameterName: 'IMAGE_TAG', displayName: 'Image Tag', priority: 1 }],
         }
@@ -75,7 +75,7 @@ describe('groupParametersByComponent', () => {
 
     it('leaves parameters unattributed when a stack without groups has several components', () => {
         // Nothing says which of them a parameter configures, so they stay one list for the instance.
-        const ungrouped: StackWithParameterGroups = {
+        const ungrouped: Stack = {
             name: 'dhis2',
             parameters: [{ parameterName: 'IMAGE_TAG', displayName: 'Image Tag', priority: 1 }],
         }
