@@ -1,6 +1,7 @@
 import { Button, IconCross16, Layer } from '@dhis2/ui'
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { FC, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
+import { readStored, writeStored } from '../../utils/storage.ts'
 import styles from './drawer.module.css'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -37,25 +38,11 @@ const subscribeToResize = (onChange: () => void) => {
 const viewportWidth = () => window.innerWidth
 
 const readWidth = (size: Size) => {
-    try {
-        const stored = Number(localStorage.getItem(storageKey(size)))
-        return stored > 0 ? stored : null
-    } catch {
-        return null
-    }
+    const stored = Number(readStored(storageKey(size)))
+    return stored > 0 ? stored : null
 }
 
-const storeWidth = (size: Size, width: number | null) => {
-    try {
-        if (width === null) {
-            localStorage.removeItem(storageKey(size))
-        } else {
-            localStorage.setItem(storageKey(size), String(width))
-        }
-    } catch {
-        // The width then lasts only until reload, which is no reason to fail the resize.
-    }
-}
+const storeWidth = (size: Size, width: number | null) => writeStored(storageKey(size), width === null ? null : String(width))
 
 /* A panel that slides in from the right over the page, for detail that would stretch the page if it
  * opened in place. It closes on Escape, a click outside or its close button, keeps focus inside
