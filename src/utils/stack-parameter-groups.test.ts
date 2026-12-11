@@ -1,9 +1,9 @@
-import { StackWithParameterGroups } from '../types/index.ts'
+import { Stack } from '../types/index.ts'
 import { groupStackParameters } from './stack-parameter-groups.ts'
 
 describe('groupStackParameters', () => {
     it('returns one section per declared group, in declaration order and sorted by priority', () => {
-        const stack: StackWithParameterGroups = {
+        const stack: Stack = {
             parameterGroups: [
                 { name: 'dhis2', title: 'DHIS 2 Core' },
                 { name: 'db', title: 'PostgreSQL' },
@@ -23,7 +23,7 @@ describe('groupStackParameters', () => {
     })
 
     it('drops groups that have no parameters', () => {
-        const stack: StackWithParameterGroups = {
+        const stack: Stack = {
             parameterGroups: [
                 { name: 'dhis2', title: 'DHIS 2 Core' },
                 { name: 'empty', title: 'Nothing here' },
@@ -35,7 +35,7 @@ describe('groupStackParameters', () => {
     })
 
     it('collects parameters of no or unknown group into a trailing section', () => {
-        const stack: StackWithParameterGroups = {
+        const stack: Stack = {
             parameterGroups: [{ name: 'dhis2', title: 'DHIS 2 Core' }],
             parameters: [
                 { parameterName: 'IMAGE_TAG', group: 'dhis2', priority: 1 },
@@ -52,7 +52,7 @@ describe('groupStackParameters', () => {
     })
 
     it('returns a single ungrouped section for a stack without groups', () => {
-        const stack: StackWithParameterGroups = { parameters: [{ parameterName: 'IMAGE_TAG', priority: 1 }] }
+        const stack: Stack = { parameters: [{ parameterName: 'IMAGE_TAG', priority: 1 }] }
 
         const sections = groupStackParameters(stack)
 

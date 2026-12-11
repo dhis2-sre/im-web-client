@@ -2,28 +2,16 @@ import type { FC } from 'react'
 import {
     CUSTOM_DHIS2_CONFIG,
     DATABASE_ID,
-    ENABLE_QUERY_LOGGING,
-    FLYWAY_MIGRATE_OUT_OF_ORDER,
-    FLYWAY_REPAIR_BEFORE_MIGRATION,
-    IMAGE_PULL_POLICY,
     IMAGE_REPOSITORY,
     IMAGE_TAG,
     WORKER_IMAGE_TAG,
-    WORKER_IMAGE_PULL_POLICY,
     PARAMETER_LABELS,
     PGADMIN_PASSWORD,
     PGADMIN_USERNAME,
-    STORAGE_TYPE,
     SAME_SITE_COOKIES,
-    DEPLOY_CHAP,
-    DHIS2_ENABLED,
-    DHIS2_REGISTER,
-    ENABLE_DORIS,
-    ENABLE_PGADMIN,
-    ALLOW_SUSPEND,
-    DEPLOY_GLOWROOT,
     Dhis2StackName,
 } from '../parameters.ts'
+import { AllowedValuesSelect } from './allowed-values-select.tsx'
 import { BooleanParameterCheckbox } from './boolean-parameter-checkbox.tsx'
 import { EditDatabaseCheckbox } from './edit-database-checkbox.tsx'
 import styles from './fields.module.css'
@@ -36,20 +24,6 @@ import { SameSiteCookiesSelect } from './same-site-cookies-select.tsx'
 import { TextParameterInput } from './text-parameter-input.tsx'
 import { TextareaParameter } from './textarea-parameter.tsx'
 
-/* Parameters the stacks keep as 'true'/'false' strings, rendered as checkboxes. A section lists them after its other fields. */
-export const BOOLEAN_PARAMETERS = new Set([
-    FLYWAY_MIGRATE_OUT_OF_ORDER,
-    FLYWAY_REPAIR_BEFORE_MIGRATION,
-    ENABLE_QUERY_LOGGING,
-    DEPLOY_CHAP,
-    DHIS2_ENABLED,
-    DHIS2_REGISTER,
-    ENABLE_DORIS,
-    ENABLE_PGADMIN,
-    ALLOW_SUSPEND,
-    DEPLOY_GLOWROOT,
-])
-
 export type ParameterFieldProps = {
     displayName: string
     parameterName: string
@@ -57,6 +31,10 @@ export type ParameterFieldProps = {
     // Used by other components that use ParameterFieldProps
     // eslint-disable-next-line react/no-unused-prop-types
     type?: string
+    /* What the stack says the value stands for: 'boolean' is a 'true'/'false' switch. */
+    valueType?: string
+    /* The only values the stack accepts, when it limits the parameter to a list. */
+    allowedValues?: string[]
     sensitive?: boolean
     required?: boolean
     formMode?: 'create' | 'update'
@@ -64,7 +42,7 @@ export type ParameterFieldProps = {
     immutableReason?: string
 }
 
-export const ParameterField: FC<ParameterFieldProps> = ({ stackId, displayName, parameterName, sensitive, required, formMode, immutableReason }) => {
+export const ParameterField: FC<ParameterFieldProps> = ({ stackId, displayName, parameterName, valueType, allowedValues, sensitive, required, formMode, immutableReason }) => {
     if (immutableReason) {
         if (parameterName === DATABASE_ID) {
             return <ImmutableDatabaseField stackId={stackId} parameterName={parameterName} displayName={displayName} reason={immutableReason} />
@@ -72,7 +50,7 @@ export const ParameterField: FC<ParameterFieldProps> = ({ stackId, displayName, 
         return <ImmutableParameterField stackId={stackId} parameterName={parameterName} displayName={displayName} reason={immutableReason} />
     }
 
-    if (BOOLEAN_PARAMETERS.has(parameterName)) {
+    if (valueType === 'boolean') {
         return <BooleanParameterCheckbox stackId={stackId} parameterName={parameterName} displayName={displayName} />
     }
 
@@ -94,13 +72,13 @@ export const ParameterField: FC<ParameterFieldProps> = ({ stackId, displayName, 
                     <EditDatabaseCheckbox stackId={stackId} />
                 </div>
             )
-        case IMAGE_PULL_POLICY:
-        case WORKER_IMAGE_PULL_POLICY:
-            return <IntergrationParameterSelect stackId={stackId} parameterName={parameterName} displayName={displayName} />
-        case STORAGE_TYPE:
-            return <IntergrationParameterSelect stackId={stackId} parameterName={parameterName} displayName={displayName} />
         case SAME_SITE_COOKIES:
-            return <SameSiteCookiesSelect stackId={stackId} parameterName={parameterName} displayName={displayName} />
+            if (!allowedValues?.length) {
+                return (
+                    <TextParameterInput stackId={stackId} parameterName={parameterName} displayName={displayName} sensitive={sensitive} required={required} formMode={formMode} />
+                )
+            }
+            return <SameSiteCookiesSelect stackId={stackId} parameterName={parameterName} displayName={displayName} allowedValues={allowedValues} />
         case PGADMIN_USERNAME:
             return (
                 <TextParameterInput
@@ -128,6 +106,9 @@ export const ParameterField: FC<ParameterFieldProps> = ({ stackId, displayName, 
         case CUSTOM_DHIS2_CONFIG:
             return <TextareaParameter stackId={stackId} parameterName={parameterName} displayName={displayName} sensitive={sensitive} formMode={formMode} />
         default:
+            if (allowedValues?.length) {
+                return <AllowedValuesSelect stackId={stackId} parameterName={parameterName} displayName={displayName} allowedValues={allowedValues} required={required} />
+            }
             return <TextParameterInput stackId={stackId} parameterName={parameterName} displayName={displayName} sensitive={sensitive} required={required} formMode={formMode} />
     }
 }

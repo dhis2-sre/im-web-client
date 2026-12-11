@@ -1,16 +1,16 @@
-import { StackParameterGroup, StackParameterWithGroup, StackWithParameterGroups } from '../types/index.ts'
+import { StackParameterGroup, StackParameter, Stack } from '../types/index.ts'
 
 export type StackParameterSection = {
     group?: StackParameterGroup
-    parameters: StackParameterWithGroup[]
+    parameters: StackParameter[]
 }
 
-const byPriority = (a: StackParameterWithGroup, b: StackParameterWithGroup) => (a.priority ?? 0) - (b.priority ?? 0)
+const byPriority = (a: StackParameter, b: StackParameter) => (a.priority ?? 0) - (b.priority ?? 0)
 
 /* Splits a stack's parameters into the sections its groups declare, in declaration order, followed
  * by whatever belongs to no group. A stack that declares no groups comes back as a single section
  * without a group, which renders as the one flat list it has always been. */
-export const groupStackParameters = (stack: StackWithParameterGroups | undefined): StackParameterSection[] => {
+export const groupStackParameters = (stack: Stack | undefined): StackParameterSection[] => {
     const parameters = [...(stack?.parameters ?? [])]
     const groups = stack?.parameterGroups ?? []
 

@@ -5,7 +5,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { MetaFact, MetaLine, MomentFromNow, Page } from '../../../components/index.ts'
 import { STACK_NAMES } from '../../../constants.ts'
 import { useDeploymentDetails, useLiveComponents } from '../../../hooks/index.ts'
-import { Deployment, DeploymentInstanceDeployState } from '../../../types/index.ts'
+import { Deployment } from '../../../types/index.ts'
 import { DEPLOYING_REFUSAL, isDeploying } from '../../../utils/deploy-state.ts'
 import { endpointUrl } from '../../../utils/stack-endpoints.ts'
 import type { SeededInstance } from '../../databases/managed-database.ts'
@@ -83,7 +83,7 @@ export const DeploymentDetails: FC = () => {
             parent={{ label: 'Instances', to: '/instances' }}
             title={deployment?.name}
             description={deployment?.description || undefined}
-            status={deployment && deploymentStatus((deployment.instances ?? []) as DeploymentInstanceDeployState[], components.instances)}
+            status={deployment && deploymentStatus(deployment.instances ?? [], components.instances)}
             band
             actions={
                 deployment &&

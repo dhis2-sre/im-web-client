@@ -24,7 +24,7 @@ import type { ActionItem } from '../../components/index.ts'
 import { STACK_NAMES } from '../../constants.ts'
 import { useAuth, useAuthAxios, useStack } from '../../hooks/index.ts'
 import type { LiveComponents } from '../../hooks/use-live-components.ts'
-import type { Deployment, DeploymentInstance, DeploymentInstanceDeployState, StackWithParameterGroups } from '../../types/index.ts'
+import type { Deployment, DeploymentInstance, Stack } from '../../types/index.ts'
 import { groupParametersByComponent } from '../../utils/component-parameters.ts'
 import { errorMessage } from '../../utils/error-message.ts'
 import { grafanaLogsUrl } from '../../utils/grafana-logs.ts'
@@ -153,7 +153,7 @@ const Section: FC<{ title?: string; children: ReactNode }> = ({ title, children 
 
 /* One line per stack: whether everything in it is running, and which components are not. */
 const HealthSummary: FC<{ deployment: Deployment; components: LiveComponents; onOpen: () => void; openLabel: string }> = ({ deployment, components, onOpen, openLabel }) => {
-    const stacks = (deployment.instances ?? []) as (DeploymentInstance & DeploymentInstanceDeployState)[]
+    const stacks = (deployment.instances ?? []) as DeploymentInstance[]
     return (
         <ul className={styles.health}>
             {stacks.map((stack) => {
@@ -185,7 +185,7 @@ const HealthSummary: FC<{ deployment: Deployment; components: LiveComponents; on
 
 const StackParameters: FC<{ stack: DeploymentInstance; componentNames: string[] }> = ({ stack, componentNames }) => {
     const { stack: definition } = useStack(stack.stackName)
-    const typed = definition as StackWithParameterGroups | undefined
+    const typed = definition as Stack | undefined
     const { byComponent, leftover } = useMemo(() => groupParametersByComponent(stack.parameters, typed, componentNames), [stack.parameters, typed, componentNames])
     const titled = (name: string) => typed?.parameterGroups?.find((group) => group.name === name)?.title ?? name
     const groups = [...Object.entries(byComponent).filter(([, entries]) => entries.length > 0), ...(leftover.length > 0 ? [['', leftover] as const] : [])]
@@ -270,10 +270,10 @@ export const LabPage: FC<LabPageProps> = ({ deployment, components, data, config
     const address = dhis2 && deployment.group?.hostname ? endpointUrl(deployment.group, dhis2.name) : undefined
     const { stack: dhis2Stack } = useStack(STACK_NAMES.DHIS2)
     const pgAdminEndpoint = ownEndpoint(useStack(STACK_NAMES.PG_ADMIN).stack)
-    const status = deploymentStatus(instances as DeploymentInstanceDeployState[], components.instances)
+    const status = deploymentStatus(instances, components.instances)
     const parameter = (name: string) => dhis2?.parameters?.[name]?.value
     const name = deployment.name
-    const deploying = instances.some((instance) => (instance as DeploymentInstanceDeployState).deployStatus === 'deploying')
+    const deploying = instances.some((instance) => instance.deployStatus === 'deploying')
     const refresh = () => {
         data?.refetch()
         onChanged()
@@ -370,7 +370,6 @@ export const LabPage: FC<LabPageProps> = ({ deployment, components, data, config
                 message: "Deletes the instance and everything in it: its database, files and settings. Saved databases and presets aren't affected. This can't be undone.",
                 confirmLabel: 'Delete instance',
                 destructive: true,
-                typed: { name, consequences: instances.length > 1 ? instances.map((instance) => instance.stackName) : undefined },
             },
             onClick: async () => {
                 try {

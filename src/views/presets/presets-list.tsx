@@ -3,19 +3,22 @@ import type { FC } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FilterFields, GroupFilter, ListPage, MomentFromNow, OnlyMineFilter, OwnerCell, SearchFilter, useOnlyMine, useSavedSearchParams } from '../../components/index.ts'
 import type { ListColumn } from '../../components/index.ts'
-import { useAuthAxios, useDatabaseLabel } from '../../hooks/index.ts'
+import { DHIS2_STACK } from '../../constants.ts'
+import { useAuthAxios, useDatabaseLabel, useStack } from '../../hooks/index.ts'
 import type { Deployment } from '../../types/index.ts'
 import { PresetActions } from './preset-actions.tsx'
-import { presetMainInstance, presetSummary } from './preset-summary.ts'
+import { presetAddOns, presetMainInstance, presetSummary } from './preset-summary.ts'
 
 const PresetDatabase: FC<{ preset: Deployment }> = ({ preset }) => <>{useDatabaseLabel(presetSummary(preset).databaseId).label}</>
+
+const PresetAddOns: FC<{ preset: Deployment }> = ({ preset }) => <>{presetAddOns(preset, useStack(DHIS2_STACK).stack).join(', ')}</>
 
 const columns: ListColumn<Deployment>[] = [
     { key: 'name', label: 'Name', render: (preset) => preset.name, detail: (preset) => preset.description, sortValue: (preset) => preset.name },
     { key: 'version', label: 'DHIS2 version', render: (preset) => presetSummary(preset).version, sortValue: (preset) => presetSummary(preset).version, nowrap: true },
     { key: 'database', label: 'Database', render: (preset) => <PresetDatabase preset={preset} />, breakAnywhere: true },
     { key: 'storage', label: 'Storage', render: (preset) => presetSummary(preset).storage, nowrap: true },
-    { key: 'companions', label: 'Companions', render: (preset) => presetSummary(preset).companions.join(', ') },
+    { key: 'addOns', label: 'Add-ons', render: (preset) => <PresetAddOns preset={preset} /> },
     { key: 'owner', label: 'Owner', render: (preset) => <OwnerCell owner={preset.user} />, sortValue: (preset) => preset.user?.email ?? '' },
     { key: 'updated', label: 'Updated', render: (preset) => <MomentFromNow date={preset.updatedAt} />, sortValue: (preset) => preset.updatedAt, nowrap: true },
 ]

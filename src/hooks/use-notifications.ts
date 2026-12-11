@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ComponentStatusEventData, DeploymentEventData } from '../types/index.ts'
+import type { ComponentStatusEventData, DeploymentEventData, Notification as ApiNotification } from '../types/index.ts'
 import { visibleNotifications } from '../utils/visible-notifications.ts'
 import { createEmitter } from './create-emitter.ts'
 import { baseURL, refreshTokens, useAuthAxios } from './use-auth-axios.ts'
@@ -12,15 +12,8 @@ export type DatabaseSaveData = {
     error?: string
 }
 
-export type Notification = {
-    id: number
-    createdAt: string
-    userId: number
-    groupName: string
-    kind: string
-    data: string
-    read: boolean
-}
+/* The API always sends these, though the swagger marks every field optional. */
+export type Notification = Required<Pick<ApiNotification, 'id' | 'createdAt' | 'userId' | 'groupName' | 'kind' | 'data' | 'read'>> & Pick<ApiNotification, 'subjectAccessible'>
 
 export type NotificationKind = 'database-save' | 'filestore-backup'
 
@@ -207,6 +200,7 @@ export const useNotifications = () => {
         onComponentStatus: componentStatuses.subscribe,
         onDeploymentEvent: deploymentEvents.subscribe,
         streamEpoch,
+        refresh,
         markRead,
         markAllRead,
     }
