@@ -1,51 +1,31 @@
-import { DataTable, DataTableBody as TableBody, DataTableCell, DataTableColumnHeader, DataTableHead as TableHead, DataTableRow } from '@dhis2/ui'
-import { FC } from 'react'
-import { Link } from 'react-router-dom'
-import { MomentFromNow, Page } from '../../components/index.ts'
+import type { FC } from 'react'
+import { ListPage, MomentFromNow } from '../../components/index.ts'
+import type { ListColumn } from '../../components/index.ts'
 import { useAuthAxios } from '../../hooks/index.ts'
-import { Cluster } from '../../types/index.ts'
+import type { Cluster } from '../../types/index.ts'
 import { NewClusterButton } from './new-cluster-button.tsx'
+
+const columns: ListColumn<Cluster>[] = [
+    { key: 'name', label: 'Name', render: (cluster) => cluster.name, detail: (cluster) => cluster.description, sortValue: (cluster) => cluster.name },
+    { key: 'groups', label: 'Groups', render: (cluster) => cluster.groups?.map((group) => group.name).join(', ') },
+    { key: 'created', label: 'Created', render: (cluster) => <MomentFromNow date={cluster.createdAt} />, sortValue: (cluster) => cluster.createdAt, nowrap: true },
+    { key: 'updated', label: 'Updated', render: (cluster) => <MomentFromNow date={cluster.updatedAt} />, sortValue: (cluster) => cluster.updatedAt, nowrap: true },
+]
 
 export const ClustersList: FC = () => {
     const [{ data, loading, error }, refetch] = useAuthAxios<Cluster[]>('/clusters', { useCache: false })
 
     return (
-        <Page
+        <ListPage
             title="Clusters"
             actions={<NewClusterButton onComplete={refetch} />}
-            loading={loading && !data}
-            error={error && !data ? { title: "Couldn't load clusters", description: error.message } : undefined}
-        >
-            <DataTable>
-                <TableHead>
-                    <DataTableRow>
-                        <DataTableColumnHeader>Name</DataTableColumnHeader>
-                        <DataTableColumnHeader>Description</DataTableColumnHeader>
-                        <DataTableColumnHeader>Groups</DataTableColumnHeader>
-                        <DataTableColumnHeader>Created</DataTableColumnHeader>
-                        <DataTableColumnHeader>Updated</DataTableColumnHeader>
-                    </DataTableRow>
-                </TableHead>
-                <TableBody>
-                    {data?.map((cluster: Cluster) => {
-                        return (
-                            <DataTableRow key={cluster.id}>
-                                <DataTableCell>
-                                    <Link to={`/clusters/${cluster.id}`}>{cluster.name}</Link>
-                                </DataTableCell>
-                                <DataTableCell>{cluster.description}</DataTableCell>
-                                <DataTableCell>{cluster.groups?.map((group) => group.name).join(', ')}</DataTableCell>
-                                <DataTableCell>
-                                    <MomentFromNow date={cluster.createdAt} />
-                                </DataTableCell>
-                                <DataTableCell>
-                                    <MomentFromNow date={cluster.updatedAt} />
-                                </DataTableCell>
-                            </DataTableRow>
-                        )
-                    })}
-                </TableBody>
-            </DataTable>
-        </Page>
+            columns={columns}
+            rows={data}
+            rowKey={(cluster) => cluster.id}
+            rowHref={(cluster) => `/clusters/${cluster.id}`}
+            loading={loading}
+            error={error ? { title: "Couldn't load clusters", description: error.message } : undefined}
+            empty={{ title: 'No clusters', description: 'Create one with New cluster.' }}
+        />
     )
 }
