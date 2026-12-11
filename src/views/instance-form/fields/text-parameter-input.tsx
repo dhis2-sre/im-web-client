@@ -1,7 +1,7 @@
 import { InputFieldFF, hasValue } from '@dhis2/ui'
 import { FC, useContext } from 'react'
 import { Field } from 'react-final-form'
-import { ParameterFieldProps } from './parameter-field.tsx'
+import type { ParameterFieldProps } from './parameter-field-props.ts'
 import { SensitiveFieldHintContext } from './sensitive-field-hint.ts'
 
 export const TextParameterInput: FC<ParameterFieldProps> = ({ stackId, parameterName, displayName, type = 'text', sensitive, required = false, formMode = 'create' }) => {

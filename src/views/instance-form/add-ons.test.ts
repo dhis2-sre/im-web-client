@@ -1,4 +1,4 @@
-import type { GroupedParameters } from '../../../hooks/use-grouped-stack-parameters.ts'
+import type { GroupedParameters } from '../../hooks/use-grouped-stack-parameters.ts'
 import { findAddOns } from './add-ons.ts'
 
 const core: GroupedParameters = {

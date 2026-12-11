@@ -1,6 +1,6 @@
 import cx from 'classnames'
 import type { FC, ReactNode } from 'react'
-import styles from '../styles.module.css'
+import styles from './section-card.module.css'
 
 /* One section of the instance form. A fieldset, so the section is a group named by its title; actions sit in
  * the header but outside the legend, so they don't become part of that name. */

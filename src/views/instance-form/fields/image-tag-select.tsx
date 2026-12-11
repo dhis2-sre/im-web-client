@@ -18,7 +18,7 @@ interface ImageTagSelectProps {
 }
 
 /* The tag is required, and required here rather than only in the markup: buildEditPayload and
- * useStackDeploymentCreation both drop a parameter whose value is empty, so a submit with no tag
+ * useInstanceBuilder both drop a parameter whose value is empty, so a submit with no tag
  * does not clear it, it keeps whatever the instance already had or falls back to the stack's
  * default. Either way the user gets a tag they did not choose, for a repository that may not
  * publish it. */

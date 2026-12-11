@@ -1,7 +1,7 @@
 import { CheckboxField } from '@dhis2/ui'
 import { FC } from 'react'
 import { useField } from 'react-final-form'
-import { ParameterFieldProps } from './parameter-field.tsx'
+import type { ParameterFieldProps } from './parameter-field-props.ts'
 
 // Form state holds 'true'/'false' strings to match the API shape. We render the
 // checkbox via useField + CheckboxField directly because react-final-form 7's

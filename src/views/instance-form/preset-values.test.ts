@@ -1,4 +1,4 @@
-import type { Deployment } from '../../../types/index.ts'
+import type { Deployment } from '../../types/index.ts'
 import { presetFormValues } from './preset-values.ts'
 
 const preset: Deployment = {

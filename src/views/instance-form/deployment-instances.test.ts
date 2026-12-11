@@ -1,4 +1,4 @@
-import type { Deployment } from '../../../types/index.ts'
+import type { Deployment } from '../../types/index.ts'
 import { deploymentHasInstanceOf } from './deployment-instances.ts'
 
 describe('deploymentHasInstanceOf', () => {

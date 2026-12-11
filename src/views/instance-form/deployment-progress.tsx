@@ -1,7 +1,7 @@
 import { IconCheckmarkCircle16, IconError16 } from '@dhis2/ui'
 import type { FC } from 'react'
 import { useEffect, useState } from 'react'
-import type { DeploymentStep } from '../../../hooks/use-stack-deployment-creation.ts'
+import type { DeploymentStep } from '../../hooks/use-deployment-creation.ts'
 import styles from './deployment-progress.module.css'
 
 const DOTS_INTERVAL_MS = 400

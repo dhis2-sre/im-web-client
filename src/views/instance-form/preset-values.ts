@@ -1,5 +1,5 @@
 import type { AnyObject } from 'final-form'
-import type { Deployment } from '../../../types/index.ts'
+import type { Deployment } from '../../types/index.ts'
 
 /* A read replaces every sensitive value with a run of stars, which is not a value anyone can submit. */
 export const isMaskedValue = (value: string) => /^[*•]+$/.test(value)

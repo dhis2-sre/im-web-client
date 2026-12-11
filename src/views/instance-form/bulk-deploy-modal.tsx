@@ -3,12 +3,12 @@ import type { AnyObject } from 'final-form'
 import type { FC } from 'react'
 import { useEffect, useState } from 'react'
 import { useDebounce } from 'use-debounce'
-import { useAuthAxios } from '../../../hooks/index.ts'
-import type { BulkDeployError } from '../../../hooks/use-stack-deployment-creation.ts'
-import type { BulkDeploymentNameAvailability, ClusterResources } from '../../../types/index.ts'
-import { errorMessage } from '../../../utils/error-message.ts'
-import { prefixReason } from '../../../utils/name-reason.ts'
-import styles from '../styles.module.css'
+import { useAuthAxios } from '../../hooks/index.ts'
+import type { BulkDeployError } from '../../hooks/use-bulk-deploy.ts'
+import type { BulkDeploymentNameAvailability, ClusterResources } from '../../types/index.ts'
+import { errorMessage } from '../../utils/error-message.ts'
+import { prefixReason } from '../../utils/name-reason.ts'
+import styles from './bulk-deploy-modal.module.css'
 import { formatGi, isBusy, listNames, perInstanceResources } from './bulk-summary.ts'
 
 /* The most one bulk deploy creates comes with every availability check, so it is unknown only until the first one answers. */
@@ -20,12 +20,22 @@ const parseCount = (count: string, maxCount?: number) => {
 /* The names are checked as they are typed so a taken one shows before anything is sent, but the bulk deploy checks them again when it creates the deployments and creates none if one was taken in between. */
 export const BulkDeployModal: FC<{
     group: string
-    values: AnyObject
+    // Missing while they load: the dialog is usable meanwhile, but shows no totals and can't create yet
+    values?: AnyObject
     initialPrefix: string
     onCancel: () => void
     onDeploy: (prefix: string, count: number) => Promise<BulkDeployError | undefined>
 }> = ({ group, values, initialPrefix, onCancel, onDeploy }) => {
     const [prefix, setPrefix] = useState(initialPrefix)
+    /* The suggested prefix can change while the dialog is open, when a fresher read of what it was opened on
+     * comes in. It replaces the prefix only if nobody has typed over the old suggestion. */
+    const [suggested, setSuggested] = useState(initialPrefix)
+    if (suggested !== initialPrefix) {
+        setSuggested(initialPrefix)
+        if (prefix === suggested) {
+            setPrefix(initialPrefix)
+        }
+    }
     const [countInput, setCountInput] = useState('2')
     const [deploying, setDeploying] = useState(false)
     const [deployError, setDeployError] = useState<BulkDeployError>()
@@ -34,7 +44,7 @@ export const BulkDeployModal: FC<{
     const [maxPrefixLength, setMaxPrefixLength] = useState<number>()
     const count = parseCount(countInput, maxCount)
     const [{ data: resources }] = useAuthAxios<ClusterResources>(`/groups/${encodeURIComponent(group)}/resources`, { useCache: false })
-    const each = perInstanceResources(values)
+    const each = values ? perInstanceResources(values) : { disk: 0, memory: 0 }
     const [checkedPrefix] = useDebounce(prefix, 300)
     const [checkedCount] = useDebounce(count, 300)
     const ready = !!checkedPrefix && !!checkedCount
@@ -60,7 +70,7 @@ export const BulkDeployModal: FC<{
             : undefined
     const taken = current?.taken ?? []
     const prefixTooLong = !!current?.maxPrefixLength && prefix.length > current.maxPrefixLength
-    const canDeploy = !!current && !current.reason && taken.length === 0 && !deploying
+    const canDeploy = !!values && !!current && !current.reason && taken.length === 0 && !deploying
 
     const deploy = async () => {
         if (!count) {
@@ -142,7 +152,7 @@ export const BulkDeployModal: FC<{
                     <Button secondary disabled={deploying} onClick={onCancel}>
                         Cancel
                     </Button>
-                    <Button primary disabled={!canDeploy} loading={deploying || (ready && loading)} onClick={() => void deploy()}>
+                    <Button primary disabled={!canDeploy} loading={deploying || !values || (ready && loading)} onClick={() => void deploy()}>
                         {count ? `Create ${count} ${count === 1 ? 'instance' : 'instances'}` : 'Create'}
                     </Button>
                 </ButtonStrip>

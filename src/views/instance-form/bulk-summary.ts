@@ -1,5 +1,5 @@
 import type { AnyObject } from 'final-form'
-import type { ClusterResources } from '../../../types/index.ts'
+import type { ClusterResources } from '../../types/index.ts'
 
 const UNIT_BYTES: Record<string, number> = {
     '': 1,

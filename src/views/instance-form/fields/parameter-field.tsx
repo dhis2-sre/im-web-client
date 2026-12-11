@@ -9,7 +9,6 @@ import {
     PGADMIN_PASSWORD,
     PGADMIN_USERNAME,
     SAME_SITE_COOKIES,
-    Dhis2StackName,
 } from '../parameters.ts'
 import { AllowedValuesSelect } from './allowed-values-select.tsx'
 import { BooleanParameterCheckbox } from './boolean-parameter-checkbox.tsx'
@@ -18,27 +17,10 @@ import { ImageTagSelect } from './image-tag-select.tsx'
 import { ImmutableDatabaseField } from './immutable-database-field.tsx'
 import { ImmutableParameterField } from './immutable-parameter-field.tsx'
 import { IntergrationParameterSelect } from './intergration-parameter-select.tsx'
+import type { ParameterFieldProps } from './parameter-field-props.ts'
 import { SameSiteCookiesSelect } from './same-site-cookies-select.tsx'
 import { TextParameterInput } from './text-parameter-input.tsx'
 import { TextareaParameter } from './textarea-parameter.tsx'
-
-export type ParameterFieldProps = {
-    displayName: string
-    parameterName: string
-    stackId: Dhis2StackName
-    // Used by other components that use ParameterFieldProps
-    // eslint-disable-next-line react/no-unused-prop-types
-    type?: string
-    /* What the stack says the value stands for: 'boolean' is a 'true'/'false' switch. */
-    valueType?: string
-    /* The only values the stack accepts, when it limits the parameter to a list. */
-    allowedValues?: string[]
-    sensitive?: boolean
-    required?: boolean
-    formMode?: 'create' | 'update'
-    /* Set while editing a deployed instance whose stack says this parameter can no longer change. */
-    immutableReason?: string
-}
 
 export const ParameterField: FC<ParameterFieldProps> = ({ stackId, displayName, parameterName, valueType, allowedValues, sensitive, required, formMode, immutableReason }) => {
     if (immutableReason) {

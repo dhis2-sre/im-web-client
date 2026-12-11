@@ -2,7 +2,7 @@ import { hasValue, SingleSelectField, SingleSelectOption } from '@dhis2/ui'
 import { FC, useMemo } from 'react'
 import { useField } from 'react-final-form'
 import { mapStringToValueLabel } from './map-string-to-value-label.tsx'
-import { ParameterFieldProps } from './parameter-field.tsx'
+import type { ParameterFieldProps } from './parameter-field-props.ts'
 
 const NONE: string[] = []
 

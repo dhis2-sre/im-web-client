@@ -1,13 +1,14 @@
 import { IconChevronRight16 } from '@dhis2/ui'
 import { Fragment } from 'react'
 import type { FC, ReactNode } from 'react'
-import type { GroupedParameters } from '../../../hooks/use-grouped-stack-parameters.ts'
-import { useParameterCondition } from '../../../hooks/use-parameter-condition.ts'
-import { StackParameterGroup, StackParameter } from '../../../types/index.ts'
-import { ParameterField } from '../fields/parameter-field.tsx'
-import { Dhis2StackName } from '../parameters.ts'
-import styles from '../styles.module.css'
+import type { GroupedParameters } from '../../hooks/use-grouped-stack-parameters.ts'
+import { useParameterCondition } from '../../hooks/use-parameter-condition.ts'
+import { StackParameterGroup, StackParameter } from '../../types/index.ts'
 import { ADVANCED_SECTIONS, OTHER_SETTINGS } from './advanced-sections.ts'
+import { ParameterField } from './fields/parameter-field.tsx'
+import formStyles from './form.module.css'
+import styles from './parameter-card.module.css'
+import { Dhis2StackName } from './parameters.ts'
 import { SectionCard } from './section-card.tsx'
 
 const name = (parameter: StackParameter) => parameter.parameterName ?? ''
@@ -66,7 +67,7 @@ export const ParameterCard: FC<ParameterCardProps> = ({
         const inputs = parameters.filter((parameter) => parameter.type !== 'boolean')
         return (
             <>
-                {inputs.length > 0 && <div className={styles.grid}>{inputs.map(renderField)}</div>}
+                {inputs.length > 0 && <div className={formStyles.grid}>{inputs.map(renderField)}</div>}
                 {checks.length > 0 && <div className={styles.checks}>{checks.map(renderField)}</div>}
             </>
         )

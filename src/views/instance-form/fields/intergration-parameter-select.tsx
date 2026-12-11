@@ -3,7 +3,7 @@ import { FC, useEffect, useMemo } from 'react'
 import { Field, useField } from 'react-final-form'
 import { useAuthAxios } from '../../../hooks/index.ts'
 import { mapStringToValueLabel } from './map-string-to-value-label.tsx'
-import { ParameterFieldProps } from './parameter-field.tsx'
+import type { ParameterFieldProps } from './parameter-field-props.ts'
 
 export const IntergrationParameterSelect: FC<ParameterFieldProps> = ({ displayName, parameterName, stackId }) => {
     const fieldName = `${stackId}.${parameterName}`

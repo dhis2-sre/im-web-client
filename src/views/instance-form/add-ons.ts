@@ -1,5 +1,5 @@
-import type { GroupedParameters } from '../../../hooks/use-grouped-stack-parameters.ts'
-import type { StackCompanion, StackEndpoint, Condition } from '../../../types/index.ts'
+import type { GroupedParameters } from '../../hooks/use-grouped-stack-parameters.ts'
+import type { StackCompanion, StackEndpoint, Condition } from '../../types/index.ts'
 
 /* An optional part of an instance, switched on by a 'true'/'false' parameter the stack marks as an add-on.
  * What it brings is whatever the stack gates on that parameter: a companion stack, sections of the main

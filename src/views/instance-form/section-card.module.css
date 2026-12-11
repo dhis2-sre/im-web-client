@@ -1,0 +1,39 @@
+/* A section of the form as a card. It is a fieldset so each section is a named group; the legend floats
+ * so it lays out as the card's header rather than sitting on the border. */
+.card {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+    background: var(--colors-white);
+}
+
+.cardHeader {
+    float: left;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacers-dp12);
+    padding: var(--spacers-dp12) var(--spacers-dp16);
+    border-bottom: 1px solid var(--colors-grey300);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.cardActions {
+    position: absolute;
+    top: var(--spacers-dp8);
+    right: var(--spacers-dp16);
+}
+
+.cardBody {
+    clear: both;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp24);
+    padding: var(--spacers-dp24) var(--spacers-dp16);
+}

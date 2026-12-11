@@ -1,25 +1,25 @@
 import { Button, CircularLoader, InputField, NoticeBox } from '@dhis2/ui'
 import type { AnyObject } from 'final-form'
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import type { FC, ReactNode } from 'react'
-import { useForm, useFormState } from 'react-final-form'
-import { DHIS2_STACK } from '../../../constants.ts'
-import { useGroupedStackParameters } from '../../../hooks/use-grouped-stack-parameters.ts'
-import type { GroupedParameters } from '../../../hooks/use-grouped-stack-parameters.ts'
-import { useParameterCondition } from '../../../hooks/use-parameter-condition.ts'
-import type { DeploymentStep } from '../../../hooks/use-stack-deployment-creation.ts'
-import type { Deployment, StackParameterGroup } from '../../../types/index.ts'
-import { DescriptionTextarea } from '../fields/description-textarea.tsx'
-import { ExtendTtlSelect } from '../fields/extend-ttl-select.tsx'
-import { GroupSelect } from '../fields/group-select.tsx'
-import { NameInput } from '../fields/name-input.tsx'
-import { PublicCheckbox } from '../fields/public-checkbox.tsx'
-import { TtlSelect } from '../fields/ttl-select.tsx'
-import styles from '../styles.module.css'
+import { useFormState } from 'react-final-form'
+import { DHIS2_STACK } from '../../constants.ts'
+import type { DeploymentStep } from '../../hooks/use-deployment-creation.ts'
+import { useGroupedStackParameters } from '../../hooks/use-grouped-stack-parameters.ts'
+import type { GroupedParameters } from '../../hooks/use-grouped-stack-parameters.ts'
+import { useParameterCondition } from '../../hooks/use-parameter-condition.ts'
+import type { Deployment, StackParameterGroup } from '../../types/index.ts'
 import { AddOnsSection } from './add-ons-section.tsx'
 import { findAddOns } from './add-ons.ts'
 import { deploymentHasInstanceOf } from './deployment-instances.ts'
 import { DeploymentProgress } from './deployment-progress.tsx'
+import { DescriptionTextarea } from './fields/description-textarea.tsx'
+import { ExtendTtlSelect } from './fields/extend-ttl-select.tsx'
+import { GroupSelect } from './fields/group-select.tsx'
+import { NameInput } from './fields/name-input.tsx'
+import { PublicCheckbox } from './fields/public-checkbox.tsx'
+import { TtlSelect } from './fields/ttl-select.tsx'
+import styles from './form.module.css'
 import { ParameterCard } from './parameter-card.tsx'
 import { SectionCard } from './section-card.tsx'
 
@@ -37,6 +37,13 @@ const LifetimeField: FC<{ deployment?: Deployment; isPreset: boolean }> = ({ dep
     return <TtlSelect />
 }
 
+const SUBMIT_LABELS = {
+    'create': 'Create instance',
+    'edit': 'Save changes',
+    'new-preset': 'Save preset',
+    'edit-preset': 'Save',
+}
+
 const SUBMIT_ERROR_TITLES = {
     'create': "Couldn't create the instance",
     'edit': "Couldn't save the changes",
@@ -46,7 +53,9 @@ const SUBMIT_ERROR_TITLES = {
 
 /* One form for instances and presets, new and edited. Every mode renders the same sections from the
  * same stack metadata; what differs is where the initial values come from, which identity fields
- * can change, and what the submit sends. */
+ * can change, and what the submit sends. The initial values are the caller's: a new instance or preset
+ * is given the stack defaults, which means waiting for the stacks before rendering this, and an edit is
+ * given what it is editing, since folding the defaults in would quietly rewrite the values it holds. */
 export const Dhis2V2Form: FC<{
     handleCancel: () => void
     handleSubmit: (event?: Partial<Pick<React.SyntheticEvent, 'preventDefault' | 'stopPropagation'>>) => Promise<AnyObject | undefined> | undefined
@@ -57,13 +66,11 @@ export const Dhis2V2Form: FC<{
     deployment?: Deployment
     onCreateSeveral?: () => void
     footer?: ReactNode
-    actions?: ReactNode
-}> = ({ handleCancel, handleSubmit, name, steps = [], mode, deployment, onCreateSeveral, footer, actions }) => {
+}> = ({ handleCancel, handleSubmit, name, steps = [], mode, deployment, onCreateSeveral, footer }) => {
     const isEdit = mode === 'edit'
     const isPreset = mode === 'new-preset' || mode === 'edit-preset'
     const formMode = deployment ? 'update' : 'create'
-    const { groups, companions, endpoints, initialParameterValues, sensitiveParameters, immutableReasons, loading, error } = useGroupedStackParameters(STACK_ID)
-    const form = useForm()
+    const { groups, companions, endpoints, sensitiveParameters, immutableReasons, loading, error } = useGroupedStackParameters(STACK_ID)
     const { submitError, submitting, modifiedSinceLastSubmit, pristine, invalid, errors } = useFormState({
         subscription: {
             submitError: true,
@@ -74,10 +81,14 @@ export const Dhis2V2Form: FC<{
             errors: true,
         },
     })
-    const shouldDisableSubmit = (isEdit && pristine) || submitting || (invalid && !submitError) || (submitError && !modifiedSinceLastSubmit)
+    /* An edit has nothing to save until something changes. Without the stack's parameters the form is missing
+     * most of its fields, and submitting would create or save without them. */
+    const savesChanges = mode === 'edit' || mode === 'edit-preset'
+    const shouldDisableSubmit = loading || !!error || (savesChanges && pristine) || submitting || (invalid && !submitError) || (submitError && !modifiedSinceLastSubmit)
     /* Creating several names the instances from a prefix the dialog asks for, so only the rest of the form has to
      * be valid: a taken or empty Name doesn't stop it. */
-    const shouldDisableCreateSeveral = submitting || Object.keys(errors ?? {}).some((field) => field !== 'name') || (!!submitError && !modifiedSinceLastSubmit)
+    const shouldDisableCreateSeveral =
+        loading || !!error || submitting || Object.keys(errors ?? {}).some((field) => field !== 'name') || (!!submitError && !modifiedSinceLastSubmit)
 
     /* A companion already on the deployment is edited like the rest of it: sensitive fields are
      * optional and left blank to keep what is stored. A companion opted into during this edit has
@@ -106,23 +117,6 @@ export const Dhis2V2Form: FC<{
         }
         return { topLevel, insetsByParent }
     }, [groups, addOns])
-
-    /* Stack defaults seed a new deployment or preset. An edit is seeded from what it is editing, so
-     * folding the defaults in would quietly rewrite the values it actually holds. */
-    const seedsFromDefaults = mode !== 'edit' && mode !== 'edit-preset'
-    useEffect(() => {
-        if (!seedsFromDefaults) {
-            return
-        }
-        const currentValues = form.getState().values
-        form.initialize({
-            ...currentValues,
-            [STACK_ID]: {
-                ...initialParameterValues,
-                ...currentValues[STACK_ID],
-            },
-        })
-    }, [form, initialParameterValues, seedsFromDefaults])
 
     const addressOnCreate = mode === 'create' ? ('form' as const) : undefined
     const address = isEdit ? { name: deployment?.name } : addressOnCreate
@@ -186,21 +180,19 @@ export const Dhis2V2Form: FC<{
                     {submitError}
                 </NoticeBox>
             )}
-            {actions ?? (
-                <div className={styles.actions}>
-                    <Button primary disabled={shouldDisableSubmit} loading={submitting} type="submit">
-                        {isEdit ? 'Save changes' : 'Create instance'}
+            <div className={styles.actions}>
+                <Button primary disabled={shouldDisableSubmit} loading={submitting} type="submit">
+                    {SUBMIT_LABELS[mode]}
+                </Button>
+                {onCreateSeveral && (
+                    <Button secondary disabled={shouldDisableCreateSeveral} onClick={onCreateSeveral}>
+                        Create several instances…
                     </Button>
-                    {!isEdit && onCreateSeveral && (
-                        <Button secondary disabled={shouldDisableCreateSeveral} onClick={onCreateSeveral}>
-                            Create several instances…
-                        </Button>
-                    )}
-                    <Button secondary disabled={submitting} onClick={handleCancel}>
-                        Cancel
-                    </Button>
-                </div>
-            )}
+                )}
+                <Button secondary disabled={submitting} onClick={handleCancel}>
+                    Cancel
+                </Button>
+            </div>
             {mode === 'create' && <DeploymentProgress name={name ?? ''} steps={steps} />}
         </form>
     )

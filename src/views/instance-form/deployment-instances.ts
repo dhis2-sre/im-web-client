@@ -1,4 +1,4 @@
-import type { Deployment } from '../../../types/index.ts'
+import type { Deployment } from '../../types/index.ts'
 
 /* Whether the deployment being edited already has an instance of the given stack. A companion
  * instance that exists but was never successfully deployed with credentials still counts as
