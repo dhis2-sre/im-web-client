@@ -2,6 +2,7 @@ import type { AnyObject } from 'final-form'
 import { useCallback } from 'react'
 import type { Deployment, SavePresetRequest } from '../types/index.ts'
 import { errorMessage } from '../utils/error-message.ts'
+import { nameRefusal } from '../utils/name-reason.ts'
 import { buildEditPresetRequest } from './preset-payloads.ts'
 import { useAuthAxios } from './use-auth-axios.ts'
 import { deploymentFields, useInstanceBuilder } from './use-instance-builder.ts'
@@ -11,7 +12,7 @@ type Saved = { id?: number; error?: string }
 
 const failure = (error: unknown): Saved => {
     console.error(error)
-    return { error: errorMessage(error) }
+    return { error: nameRefusal(errorMessage(error)) }
 }
 
 /* Saves a preset: the instances a deployment would be created with, stored under /presets instead. An edit
