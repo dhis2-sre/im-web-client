@@ -1,5 +1,5 @@
 import type { AnyObject } from 'final-form'
-import type { BulkDeployFromPresetRequest, CreateDeploymentFromPresetRequest, Deployment, EditPresetRequest, StackParameterWithGroup } from '../types/index.ts'
+import type { BulkDeployFromPresetRequest, CreateDeploymentFromPresetRequest, Deployment, EditPresetRequest, StackParameter } from '../types/index.ts'
 import { buildEditPayload, type EditPayloadInput } from './build-edit-payload.ts'
 
 export const buildEditPresetRequest = ({ source, ...input }: EditPayloadInput & { source: Deployment }): EditPresetRequest => {
@@ -32,9 +32,9 @@ type StackParameters = { name?: string; parameters?: { parameterName?: string; d
 
 /* The values an instance is created with: non-blank ones of parameters the stack declares, and of
  * those only the ones `include` lets through. Consumed parameters are left out: the server resolves
- * them itself and refuses them from the user, though it stores them and returns them on reads, so a
- * form filled from a stored preset or instance holds them. Form-only fields such as a password
- * confirmation are not declared and are left out too. */
+ * them itself and ignores, and logs, any value sent for one, though it stores them and returns them
+ * on reads, so a form filled from a stored preset or instance holds them. Form-only fields such as a
+ * password confirmation are not declared and are left out too. */
 export const creationParameters = (values: AnyObject, stack: StackParameters | undefined, include: (parameterName: string) => boolean = () => true) => {
     const sendable = new Set((stack?.parameters ?? []).filter((parameter) => !parameter.consumed).map((parameter) => parameter.parameterName))
     return Object.fromEntries(
@@ -45,7 +45,7 @@ export const creationParameters = (values: AnyObject, stack: StackParameters | u
 }
 
 /* A preset can't carry these, since the API masks sensitive values and there is nothing to fall back on. */
-export const uncopyableParameters = (parameters: StackParameterWithGroup[]): string[] =>
+export const uncopyableParameters = (parameters: StackParameter[]): string[] =>
     parameters.filter((parameter) => parameter.required && parameter.sensitive && parameter.defaultValue === undefined).map((parameter) => parameter.parameterName)
 
 export const missingUncopyable = (values: AnyObject, uncopyable: Record<string, string[]>, activeStacks: string[]): Record<string, string> => {

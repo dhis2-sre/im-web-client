@@ -3,12 +3,13 @@ import type { FC } from 'react'
 import { useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ItemPanel, ItemPanelList, MetaFact, MetaLine, MomentFromNow, Page } from '../../components/index.ts'
+import { DHIS2_STACK } from '../../constants.ts'
 import { useAuthAxios, useStack } from '../../hooks/index.ts'
 import type { Deployment, DeploymentInstance } from '../../types/index.ts'
 import { groupParametersByComponent } from '../../utils/component-parameters.ts'
 import { ComponentParametersTable } from '../instances/details/component-parameters-table.tsx'
 import { PresetActions } from './preset-actions.tsx'
-import { presetMainInstance, presetSummary } from './preset-summary.ts'
+import { presetAddOns, presetMainInstance } from './preset-summary.ts'
 
 const PresetStack: FC<{ instance: DeploymentInstance }> = ({ instance }) => {
     const { stack } = useStack(instance.stackName ?? '')
@@ -18,9 +19,9 @@ const PresetStack: FC<{ instance: DeploymentInstance }> = ({ instance }) => {
 }
 
 /* Who owns it, when it last changed and where it lives, in the instance page's order, then the
- * stacks it deploys beside DHIS2. */
+ * add-ons it switches on. */
 const PresetFacts: FC<{ preset: Deployment }> = ({ preset }) => {
-    const { companions } = presetSummary(preset)
+    const addOns = presetAddOns(preset, useStack(DHIS2_STACK).stack)
     return (
         <MetaLine
             items={{
@@ -31,7 +32,7 @@ const PresetFacts: FC<{ preset: Deployment }> = ({ preset }) => {
                     </MetaFact>
                 ),
                 group: <MetaFact icon={<IconFolder16 />}>{preset.groupName}</MetaFact>,
-                companions: companions.length > 0 && <MetaFact icon={<IconApps16 />}>With {companions.join(', ')}</MetaFact>,
+                addOns: addOns.length > 0 && <MetaFact icon={<IconApps16 />}>With {addOns.join(', ')}</MetaFact>,
             }}
         />
     )

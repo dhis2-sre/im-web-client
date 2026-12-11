@@ -1,16 +1,16 @@
 /* generated using openapi-typescript-codegen -- do not edit */
 /* istanbul ignore file */
 /* tslint:disable */
- 
+/* eslint-disable */
+import type { SaveInstanceRequest } from './SaveInstanceRequest';
 export type SaveDeploymentRequest = {
     description?: string;
     group?: string;
-    name?: string;
     /**
-     * Overwrite replaces a preset of the same name instead of refusing it. It only applies to presets.
+     * Instances are created with the deployment in one transaction, each validated the way saving an instance validates it, so a refused instance leaves no deployment behind. Without them the deployment is created empty.
      */
-    overwrite?: boolean;
-    preset?: boolean;
+    instances?: Array<SaveInstanceRequest>;
+    name?: string;
     ttl?: number;
 };
 

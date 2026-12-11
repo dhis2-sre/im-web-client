@@ -1,8 +1,6 @@
 import { IconCheckmark16 } from '@dhis2/ui'
-import { type FC, useMemo, useState } from 'react'
+import { type FC, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuthAxios } from '../../hooks/use-auth-axios.ts'
-import type { GroupsWithDatabases, GroupWithDeployments } from '../../types/index.ts'
 import type { NotificationEvent } from '../../utils/visible-notifications.ts'
 import { MomentFromNow } from '../moment-from-now.tsx'
 import { StatusDot } from '../status/status-dot.tsx'
@@ -27,8 +25,8 @@ const OUTCOMES: Record<NotificationEvent['kind'], Record<EventStatus, string>> =
 /* What the event was about, and where it lives while it still exists. */
 const subject = (event: NotificationEvent) =>
     event.kind === 'deployment'
-        ? { name: event.data.deploymentName, id: event.data.deploymentId, to: `/instances/${event.data.deploymentId}/details` }
-        : { name: event.data.databaseName, id: event.data.databaseId, to: `/databases/${event.data.databaseId}` }
+        ? { name: event.data.deploymentName, to: `/instances/${event.data.deploymentId}/details` }
+        : { name: event.data.databaseName, to: `/databases/${event.data.databaseId}` }
 
 /* @dhis2/ui has no double checkmark, so this is Lucide's check-check (ISC licence). */
 const DoubleCheckmark16: FC = () => (
@@ -38,22 +36,10 @@ const DoubleCheckmark16: FC = () => (
     </svg>
 )
 
-/* The instances and databases the user can still reach, so a row about one that has since been
- * deleted, or is in a group the user has left, is not a link to an error page. Until a list has
- * loaded, or if it fails, its rows stay links. */
-const useExists = () => {
-    const [{ data: deploymentGroups }] = useAuthAxios<GroupWithDeployments[]>('/deployments', { useCache: false, autoCatch: true })
-    const [{ data: databaseGroups }] = useAuthAxios<GroupsWithDatabases[]>('/databases', { useCache: false, autoCatch: true })
-
-    return useMemo(() => {
-        const deploymentIds = deploymentGroups && new Set(deploymentGroups.flatMap((group) => group.deployments ?? []).map((deployment) => deployment.id))
-        const databaseIds = databaseGroups && new Set(databaseGroups.flatMap((group) => group.databases ?? []).map((database) => database.id))
-        return (event: NotificationEvent) => {
-            const ids = event.kind === 'deployment' ? deploymentIds : databaseIds
-            return !ids || ids.has(subject(event).id)
-        }
-    }, [deploymentGroups, databaseGroups])
-}
+/* A row about an instance or database that has since been deleted, or that the user can no longer
+ * open, is not a link to an error page. An API that predates subjectAccessible leaves it out, and
+ * those rows stay links. */
+const linked = (event: NotificationEvent) => event.notification.subjectAccessible !== false
 
 type NotificationItemProps = {
     event: NotificationEvent
@@ -111,8 +97,6 @@ type NotificationPanelProps = {
 }
 
 export const NotificationPanel: FC<NotificationPanelProps> = ({ notifications, onMarkRead, onMarkAllRead, onNavigate }) => {
-    const exists = useExists()
-
     return (
         <section className={styles.panel} aria-label="Notifications">
             {/* The header scrolls with the list, pinned to its top, so it shares the scrollbar's width and its button lines up with the rows'. */}
@@ -130,7 +114,7 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({ notifications, o
                 ) : (
                     <ul className={styles.items}>
                         {notifications.map((event) => (
-                            <NotificationItem key={event.notification.id} event={event} linked={exists(event)} onMarkRead={onMarkRead} onNavigate={onNavigate} />
+                            <NotificationItem key={event.notification.id} event={event} linked={linked(event)} onMarkRead={onMarkRead} onNavigate={onNavigate} />
                         ))}
                     </ul>
                 )}

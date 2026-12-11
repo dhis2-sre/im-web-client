@@ -1,13 +1,17 @@
 import type { AnyObject } from 'final-form'
+import type { DeploymentNameAvailability } from '../../../types/index.ts'
+import { nameReason } from '../../../utils/name-reason.ts'
 import { validateDnsLabel } from './validate-dns-label.ts'
 
-export type DeploymentNameAvailability = { available: boolean; reason?: string }
 type FetchAvailability = (group: string, name: string) => Promise<DeploymentNameAvailability>
 
 /* Final-form runs field validators on every change to any field and only applies the latest run,
- * so answers are cached per group and name, and a run superseded during the debounce never asks. */
-export const createDeploymentNameValidator = (fetchAvailability: FetchAvailability, delay = 300) => {
+ * so answers are cached per group and name, and a run superseded during the debounce never asks.
+ * Every answer says how long a name the group allows, so once one has come back a longer name is
+ * refused without asking, and onMaxLength lets the field show the count. */
+export const createDeploymentNameValidator = (fetchAvailability: FetchAvailability, delay = 300, onMaxLength?: (group: string, maxLength: number) => void) => {
     const answers = new Map<string, string | undefined>()
+    const maxLengths = new Map<string, number>()
     let latestRun = 0
 
     return (name = '', values: { groupName?: string } = {}) => {
@@ -15,6 +19,11 @@ export const createDeploymentNameValidator = (fetchAvailability: FetchAvailabili
         const group = values.groupName
         if (formatError || !group) {
             return formatError
+        }
+
+        const maxLength = maxLengths.get(group)
+        if (maxLength !== undefined && name.length > maxLength) {
+            return `Use ${maxLength} characters or fewer`
         }
 
         const key = `${group}/${name}`
@@ -28,8 +37,12 @@ export const createDeploymentNameValidator = (fetchAvailability: FetchAvailabili
                 return undefined
             }
             try {
-                const { available, reason } = await fetchAvailability(group, name)
-                const error = available ? undefined : (reason ?? "Name isn't available. Choose another.")
+                const { available, reason, maxLength } = await fetchAvailability(group, name)
+                if (maxLength) {
+                    maxLengths.set(group, maxLength)
+                    onMaxLength?.(group, maxLength)
+                }
+                const error = available ? undefined : reason ? nameReason(reason) : "Name isn't available. Choose another."
                 answers.set(key, error)
                 return error
             } catch {

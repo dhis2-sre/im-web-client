@@ -1,4 +1,4 @@
-import type { DeploymentInstanceDeployState, InstanceComponent, InstanceComponentReplica } from '../../types/index.ts'
+import type { DeploymentInstance, InstanceComponent, InstanceComponentReplica } from '../../types/index.ts'
 
 export type StatusTone = 'positive' | 'negative' | 'neutral' | 'progress'
 export type Status = { label: string; tone: StatusTone; detail?: string }
@@ -8,7 +8,7 @@ export type Status = { label: string; tone: StatusTone; detail?: string }
  * healthy replica, and a stack that failed to deploy has no replicas to ask about. */
 
 /* How the last deploy of an instance went, or nothing for an instance from before deploys reported it. */
-export const deployStatus = ({ deployStatus: status, deployError }: DeploymentInstanceDeployState): Status | undefined => {
+export const deployStatus = ({ deployStatus: status, deployError }: DeploymentInstance): Status | undefined => {
     if (status === 'failed') {
         return { label: 'Failed', tone: 'negative', detail: deployError }
     }

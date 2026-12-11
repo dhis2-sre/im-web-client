@@ -3,31 +3,14 @@ import { Fragment } from 'react'
 import type { FC, ReactNode } from 'react'
 import type { GroupedParameters } from '../../../hooks/use-grouped-stack-parameters.ts'
 import { useParameterCondition } from '../../../hooks/use-parameter-condition.ts'
-import { StackParameterGroup, StackParameterWithGroup } from '../../../types/index.ts'
-import { BOOLEAN_PARAMETERS, ParameterField } from '../fields/parameter-field.tsx'
+import { StackParameterGroup, StackParameter } from '../../../types/index.ts'
+import { ParameterField } from '../fields/parameter-field.tsx'
 import { Dhis2StackName } from '../parameters.ts'
 import styles from '../styles.module.css'
 import { ADVANCED_SECTIONS, OTHER_SETTINGS } from './advanced-sections.ts'
 import { SectionCard } from './section-card.tsx'
 
-/* Parameters shown in a card's body; everything else goes under its Advanced settings. */
-const PRIMARY_PARAMETERS = new Set([
-    'IMAGE_TAG',
-    'WORKER_IMAGE_TAG',
-    'IMAGE_REPOSITORY',
-    'DATABASE_ID',
-    'DATABASE_SIZE',
-    'MINIO_STORAGE_SIZE',
-    'FILESYSTEM_VOLUME_SIZE',
-    'S3_BUCKET',
-    'S3_REGION',
-    'S3_IDENTITY',
-    'S3_SECRET',
-    'DORIS_FRONTEND_VERSION',
-    'DORIS_BACKEND_VERSION',
-])
-
-const name = (parameter: StackParameterWithGroup) => parameter.parameterName ?? ''
+const name = (parameter: StackParameter) => parameter.parameterName ?? ''
 
 const ConditionalSection: FC<{ stackId: Dhis2StackName; when?: StackParameterGroup['when']; children: ReactNode }> = ({ stackId, when, children }) =>
     useParameterCondition(stackId, when) ? <>{children}</> : null
@@ -59,19 +42,18 @@ export const ParameterCard: FC<ParameterCardProps> = ({
     hiddenParameters,
     actions,
 }) => {
-    /* The choice an inset depends on is shown above it, whatever kind of parameter it is. */
-    const choices = new Set(insets.map(({ group }) => group.when?.parameter))
-    /* A required field with no default has to be filled in, so it isn't tucked away where its error can't be seen. */
-    const isPrimary = (parameter: StackParameterWithGroup) =>
-        PRIMARY_PARAMETERS.has(name(parameter)) || choices.has(name(parameter)) || (parameter.required && parameter.defaultValue === undefined)
-    const shown = (parameters: StackParameterWithGroup[]) => parameters.filter((parameter) => !hiddenParameters?.has(name(parameter)))
+    /* The stack says which parameters belong in the card's body; everything else goes under its Advanced settings. */
+    const isPrimary = (parameter: StackParameter) => parameter.level === 'primary'
+    const shown = (parameters: StackParameter[]) => parameters.filter((parameter) => !hiddenParameters?.has(name(parameter)))
 
-    const renderField = (parameter: StackParameterWithGroup) => (
+    const renderField = (parameter: StackParameter) => (
         <ParameterField
             key={name(parameter)}
             stackId={stackId}
             parameterName={name(parameter)}
             displayName={parameter.displayName ?? name(parameter)}
+            valueType={parameter.type}
+            allowedValues={parameter.allowedValues}
             sensitive={sensitiveParameters[name(parameter)]}
             required={parameter.required}
             formMode={formMode}
@@ -79,9 +61,9 @@ export const ParameterCard: FC<ParameterCardProps> = ({
         />
     )
     /* Inputs in the grid, then the checkboxes as a list of their own. */
-    const fields = (parameters: StackParameterWithGroup[]) => {
-        const checks = parameters.filter((parameter) => BOOLEAN_PARAMETERS.has(name(parameter)))
-        const inputs = parameters.filter((parameter) => !BOOLEAN_PARAMETERS.has(name(parameter)))
+    const fields = (parameters: StackParameter[]) => {
+        const checks = parameters.filter((parameter) => parameter.type === 'boolean')
+        const inputs = parameters.filter((parameter) => parameter.type !== 'boolean')
         return (
             <>
                 {inputs.length > 0 && <div className={styles.grid}>{inputs.map(renderField)}</div>}
@@ -89,7 +71,7 @@ export const ParameterCard: FC<ParameterCardProps> = ({
             </>
         )
     }
-    const subsection = (heading: string | undefined, parameters: StackParameterWithGroup[]) => (
+    const subsection = (heading: string | undefined, parameters: StackParameter[]) => (
         <div key={heading ?? ''} className={styles.subsection}>
             {heading && <h3 className={styles.subheading}>{heading}</h3>}
             {fields(parameters)}
@@ -100,10 +82,10 @@ export const ParameterCard: FC<ParameterCardProps> = ({
     const primary = groups.map(({ group, parameters }) => ({ group, parameters: shown(parameters).filter(isPrimary) })).filter(({ parameters }) => parameters.length > 0)
     const secondary = groups.flatMap(({ parameters }) => shown(parameters).filter((parameter) => !isPrimary(parameter)))
 
-    const advanced: Array<[string | undefined, StackParameterWithGroup[]]> = (() => {
+    const advanced: Array<[string | undefined, StackParameter[]]> = (() => {
         if (several) {
             return groups
-                .map(({ group, parameters }): [string, StackParameterWithGroup[]] => [group.title, shown(parameters).filter((parameter) => !isPrimary(parameter))])
+                .map(({ group, parameters }): [string, StackParameter[]] => [group.title, shown(parameters).filter((parameter) => !isPrimary(parameter))])
                 .filter(([, parameters]) => parameters.length > 0)
         }
         const map = ADVANCED_SECTIONS[`${stackId}/${groups[0]?.group.name}`]
@@ -111,8 +93,8 @@ export const ParameterCard: FC<ParameterCardProps> = ({
             return secondary.length > 0 ? [[undefined, secondary]] : []
         }
         const placed = new Set(map.flatMap(([, names]) => names))
-        const sections = map.map(([heading, names]): [string, StackParameterWithGroup[]] => [heading, secondary.filter((parameter) => names.includes(name(parameter)))])
-        return [...sections, [OTHER_SETTINGS, secondary.filter((parameter) => !placed.has(name(parameter)))] as [string, StackParameterWithGroup[]]].filter(
+        const sections = map.map(([heading, names]): [string, StackParameter[]] => [heading, secondary.filter((parameter) => names.includes(name(parameter)))])
+        return [...sections, [OTHER_SETTINGS, secondary.filter((parameter) => !placed.has(name(parameter)))] as [string, StackParameter[]]].filter(
             ([, parameters]) => parameters.length > 0
         )
     })()
@@ -138,9 +120,9 @@ export const ParameterCard: FC<ParameterCardProps> = ({
         </ConditionalSection>
     )
     /* An inset follows the section holding the choice it depends on, so the two read together. */
-    const ownsChoice = (parameters: StackParameterWithGroup[], inset: GroupedParameters) => parameters.some((parameter) => name(parameter) === inset.group.when?.parameter)
+    const ownsChoice = (parameters: StackParameter[], inset: GroupedParameters) => parameters.some((parameter) => name(parameter) === inset.group.when?.parameter)
     const placed = new Set<GroupedParameters>()
-    const withInsets = (key: string, content: ReactNode, parameters: StackParameterWithGroup[]) => {
+    const withInsets = (key: string, content: ReactNode, parameters: StackParameter[]) => {
         const own = insets.filter((inset) => !placed.has(inset) && ownsChoice(parameters, inset))
         own.forEach((inset) => placed.add(inset))
         return (
