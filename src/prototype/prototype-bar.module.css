@@ -23,3 +23,13 @@
     font: inherit;
     max-width: 280px;
 }
+
+.reset {
+    font: inherit;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--colors-blue700);
+    text-decoration: underline;
+    cursor: pointer;
+}

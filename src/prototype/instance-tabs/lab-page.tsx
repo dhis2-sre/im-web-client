@@ -78,7 +78,7 @@ const SENTENCES: Record<string, string> = {
     delete: "Deletes the instance and everything in it: its database, files and settings. Saved databases and presets aren't affected.",
     saveToSource: "Overwrites the source with this instance's data.",
     saveAsNew: "Copies this instance's data to a new database and uses that as its source.",
-    reset: "Loads the current source data into this instance. Local changes are lost.",
+    reset: 'Loads the current source data into this instance. Local changes are lost.',
 }
 
 const ROW_TITLES: Record<string, string> = {

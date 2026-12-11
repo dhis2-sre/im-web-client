@@ -1,6 +1,7 @@
 import type { ChangeEvent, FC } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuthAxios } from '../hooks/index.ts'
+import { MOCK_RESET_EVENT } from '../mock-api/events.ts'
 import { DATA_LAYOUTS, useDataLayout } from './data-layout.ts'
 import styles from './prototype-bar.module.css'
 
@@ -75,6 +76,12 @@ export const PrototypeBar: FC = () => {
             </select>
             <Link to={`/prototype/instance-tabs/${labId}`}>Tabs lab</Link>
             <Link to="/prototype/gaps">Backend gaps</Link>
+            {import.meta.env.VITE_MOCK_API && (
+                /* Heard by src/mock-api/install.ts, which keeps the in-page mock's data across reloads. */
+                <button type="button" className={styles.reset} onClick={() => window.dispatchEvent(new Event(MOCK_RESET_EVENT))}>
+                    Reset data
+                </button>
+            )}
         </div>
     )
 }
