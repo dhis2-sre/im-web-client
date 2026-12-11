@@ -1,22 +1,28 @@
 import { Button, IconAdd24 } from '@dhis2/ui'
+import { useMemo } from 'react'
 import type { FC } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FilterFields, GroupFilter, ListPage, MomentFromNow, OnlyMineFilter, OwnerCell, SearchFilter, useOnlyMine, useSavedSearchParams } from '../../components/index.ts'
 import type { ListColumn } from '../../components/index.ts'
 import { DHIS2_STACK } from '../../constants.ts'
-import { useAuthAxios, useDatabaseLabel, useStack } from '../../hooks/index.ts'
+import { useAuthAxios, useDatabaseLabels, useStack } from '../../hooks/index.ts'
 import type { Deployment } from '../../types/index.ts'
 import { PresetActions } from './preset-actions.tsx'
 import { presetAddOns, presetMainInstance, presetSummary } from './preset-summary.ts'
 
-const PresetDatabase: FC<{ preset: Deployment }> = ({ preset }) => <>{useDatabaseLabel(presetSummary(preset).databaseId).label}</>
+type DatabaseLabels = ReturnType<typeof useDatabaseLabels>
+
+const databaseLabel = (preset: Deployment, { labels, pending }: DatabaseLabels) => {
+    const id = presetSummary(preset).databaseId
+    return pending ? '' : (labels.get(id) ?? id)
+}
 
 const PresetAddOns: FC<{ preset: Deployment }> = ({ preset }) => <>{presetAddOns(preset, useStack(DHIS2_STACK).stack).join(', ')}</>
 
-const columns: ListColumn<Deployment>[] = [
+const listColumns = (databaseLabels: DatabaseLabels): ListColumn<Deployment>[] => [
     { key: 'name', label: 'Name', render: (preset) => preset.name, detail: (preset) => preset.description, sortValue: (preset) => preset.name },
     { key: 'version', label: 'DHIS2 version', render: (preset) => presetSummary(preset).version, sortValue: (preset) => presetSummary(preset).version, nowrap: true },
-    { key: 'database', label: 'Database', render: (preset) => <PresetDatabase preset={preset} />, breakAnywhere: true },
+    { key: 'database', label: 'Database', render: (preset) => databaseLabel(preset, databaseLabels), breakAnywhere: true },
     { key: 'storage', label: 'Storage', render: (preset) => presetSummary(preset).storage, nowrap: true },
     { key: 'addOns', label: 'Add-ons', render: (preset) => <PresetAddOns preset={preset} /> },
     { key: 'owner', label: 'Owner', render: (preset) => <OwnerCell owner={preset.user} />, sortValue: (preset) => preset.user?.email ?? '' },
@@ -36,13 +42,15 @@ const LoadButton: FC<{ preset: Deployment }> = ({ preset }) => {
 export const PresetsList: FC = () => {
     const navigate = useNavigate()
     const [{ data: presets, loading, error }, refetch] = useAuthAxios<Deployment[]>('/presets', { useCache: false })
+    const { labels, pending } = useDatabaseLabels(Boolean(presets?.length))
+    const columns = useMemo(() => listColumns({ labels, pending }), [labels, pending])
     const { onlyMine, setOnlyMine, isShown } = useOnlyMine('showOnlyMyPresets')
-    const { params, setParams, setParam } = useSavedSearchParams('presetFilters')
+    const { params, update, clear } = useSavedSearchParams('presetFilters')
     const searchTerm = params.get('q') ?? ''
     const group = params.get('group')
     const term = searchTerm.trim().toLowerCase()
     const clearFilters = () => {
-        setParams(new URLSearchParams(), { replace: true })
+        clear()
         setOnlyMine(false)
     }
 
@@ -69,8 +77,8 @@ export const PresetsList: FC = () => {
             filters={
                 <>
                     <FilterFields>
-                        <SearchFilter label="Search presets" value={searchTerm} onChange={(value) => setParam('q', value)} />
-                        <GroupFilter groups={groupNames} selected={group} onChange={(value) => setParam('group', value ?? '')} />
+                        <SearchFilter label="Search presets" value={searchTerm} onChange={(value) => update({ q: value })} />
+                        <GroupFilter groups={groupNames} selected={group} onChange={(value) => update({ group: value })} />
                     </FilterFields>
                     <OnlyMineFilter checked={onlyMine} onChange={setOnlyMine} />
                 </>

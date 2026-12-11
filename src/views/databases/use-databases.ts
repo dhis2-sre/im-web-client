@@ -9,32 +9,16 @@ export const useDatabases = () => {
     })
     const { onlyMine, setOnlyMine, isShown } = useOnlyMine('showOnlyMyDatabases')
     /* The search and the group, which is also the tree view's folder, live in the URL, remembered for the tab. */
-    const { params, setParams, setParam } = useSavedSearchParams('databaseFilters')
+    const { params, update, clear } = useSavedSearchParams('databaseFilters')
     const searchTerm = params.get('q') ?? ''
-    const setSearchTerm = useCallback((value: string) => setParam('q', value), [setParam])
+    const setSearchTerm = useCallback((value: string) => update({ q: value }), [update])
     const group = params.get('group')
     /* A new group starts at its top, so the path within the old one goes. */
-    const setGroup = useCallback(
-        (value: string | null) =>
-            setParams(
-                (current) => {
-                    const next = new URLSearchParams(current)
-                    next.delete('path')
-                    if (value) {
-                        next.set('group', value)
-                    } else {
-                        next.delete('group')
-                    }
-                    return next
-                },
-                { replace: true }
-            ),
-        [setParams]
-    )
+    const setGroup = useCallback((value: string | null) => update({ group: value, path: null }), [update])
     const clearFilters = useCallback(() => {
-        setParams(new URLSearchParams(), { replace: true })
+        clear()
         setOnlyMine(false)
-    }, [setParams, setOnlyMine])
+    }, [clear, setOnlyMine])
 
     const groups = useMemo(() => {
         const term = searchTerm.toLowerCase()
