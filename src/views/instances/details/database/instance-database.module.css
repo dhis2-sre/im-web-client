@@ -527,7 +527,7 @@
     width: 120px;
 }
 
-/* A little more room than its short text needs, so the gap before Size matches the one after Source. */
+/* A little more room than its short text needs, so the gap before Source matches the one after Size. */
 .factTileBackup {
     min-width: 180px;
 }

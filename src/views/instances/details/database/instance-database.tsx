@@ -182,32 +182,32 @@ export const InstanceDatabase: FC<InstanceDatabaseProps> = ({ deployment, instan
     const rows = (
         <>
             <dl className={styles.factTiles}>
-                <FactTile label="Source database">
-                    <Link to={`/databases/${database.id}`}>
-                        {database.groupName}/{database.name}
-                    </Link>
-                </FactTile>
-                <FactTile label="Last backup" className={styles.factTileBackup}>
-                    {latestBackup ? <MomentFromNow date={latestBackup.createdAt ?? ''} /> : <span className={styles.muted}>None yet</span>}
-                </FactTile>
                 {size && (
                     <FactTile label="Size" note={size.allocatedBytes ? <SizeMeter used={size.usedBytes} allocated={size.allocatedBytes} /> : undefined}>
                         {prettyBytes(size.usedBytes, { binary: true })}
                         {size.allocatedBytes ? <span className={styles.muted}> of {prettyBytes(size.allocatedBytes, { binary: true })}</span> : null}
                     </FactTile>
                 )}
+                <FactTile label="Last backup" className={styles.factTileBackup}>
+                    {latestBackup ? <MomentFromNow date={latestBackup.createdAt ?? ''} /> : <span className={styles.muted}>None yet</span>}
+                </FactTile>
+                <FactTile label="Source database">
+                    <Link to={`/databases/${database.id}`}>
+                        {database.groupName}/{database.name}
+                    </Link>
+                </FactTile>
             </dl>
             <div className={styles.actionRows}>
                 {editingMine && (
                     <ActionRow title="Save to source" item={saveItem} marked menuLabel={`Save ${name}'s data to ${database.name}`}>
-                        Writes this instance&apos;s data over the source database.
+                        Overwrites the source with this instance&apos;s data.
                     </ActionRow>
                 )}
                 <ActionRow title="Save as new database" item={instanceItems[0]} menuLabel={`Save ${name}'s data as a new database`}>
-                    Saves this instance&apos;s data to a new database and makes it this instance&apos;s source. The current source isn&apos;t changed.
+                    Copies this instance&apos;s data to a new database and uses that as its source.
                 </ActionRow>
                 <ActionRow title="Reset from source" item={instanceItems[1]} menuLabel={`Reset ${name} from ${database.name}`}>
-                    Replaces this instance&apos;s database with the source as it is now. Changes made here since then are lost.
+                    Loads the current source data into this instance. Local changes are lost.
                 </ActionRow>
             </div>
         </>

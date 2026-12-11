@@ -134,7 +134,7 @@ export const InstanceBackups: FC<InstanceBackupsProps> = ({ instanceId, instance
                 <div className={styles.actionRow}>
                     <div className={styles.actionTitle}>Backups</div>
                     <p className={styles.actionNote}>
-                        Saves a copy of this instance&apos;s data that you can restore later. Backups are kept after the instance is deleted.
+                        Kept after the instance is deleted.
                         {withChap && <> CHAP&apos;s database isn&apos;t included.</>}
                     </p>
                     <div className={styles.actionButton}>
@@ -157,7 +157,7 @@ export const InstanceBackups: FC<InstanceBackupsProps> = ({ instanceId, instance
                 <div className={styles.actionRow}>
                     <div className={styles.actionText}>
                         <div className={styles.actionTitle}>Back up</div>
-                        <p className={styles.actionNote}>Saves a copy of this instance&apos;s data that you can restore later. Backups are kept after the instance is deleted.</p>
+                        <p className={styles.actionNote}>Kept after the instance is deleted.</p>
                     </div>
                     <div className={styles.actionButton}>
                         <Button small onClick={() => void backUp()} loading={backingUp}>

@@ -76,9 +76,9 @@ const SENTENCES: Record<string, string> = {
     restart: 'Restarts every component. The instance is unavailable until they are back up.',
     rebuild: 'Destroys every component and deploys it again with the same settings. Everything stored in it is lost.',
     delete: "Deletes the instance and everything in it: its database, files and settings. Saved databases and presets aren't affected.",
-    saveToSource: "Writes this instance's data over the source database.",
-    saveAsNew: "Saves this instance's data to a new database and makes it this instance's source. The current source isn't changed.",
-    reset: "Replaces this instance's database with the source as it is now. Changes made here since then are lost.",
+    saveToSource: "Overwrites the source with this instance's data.",
+    saveAsNew: "Copies this instance's data to a new database and uses that as its source.",
+    reset: "Loads the current source data into this instance. Local changes are lost.",
 }
 
 const ROW_TITLES: Record<string, string> = {
