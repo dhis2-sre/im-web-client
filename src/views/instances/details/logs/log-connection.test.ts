@@ -1,7 +1,7 @@
+import { backoffMs, createLogConnection, FLUSH_MS } from './log-connection.ts'
+import type { LogView } from './log-connection.ts'
 import { LogStreamError, streamLog } from './log-stream.ts'
 import type { LogSource } from './log-stream.ts'
-import { backoffMs, createLogConnection, FLUSH_MS } from './use-log-stream.ts'
-import type { LogView } from './use-log-stream.ts'
 
 // The real module reads import.meta.env, which Jest can't load (jest.mock is hoisted above the imports)
 jest.mock('./log-stream.ts', () => {

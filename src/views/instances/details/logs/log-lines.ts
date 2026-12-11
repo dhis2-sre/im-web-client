@@ -12,14 +12,19 @@ export type LogLevel = 'error' | 'warn' | undefined
 export type LogEntry = { id: number; kind: 'line'; text: string; level: LogLevel } | { id: number; kind: 'divider'; text: string }
 export type LevelFilter = 'all' | 'warn' | 'error'
 
+const LEVEL_WORD = /\b(ERROR|FATAL|SEVERE|WARN|WARNING|INFO|DEBUG|TRACE)\b/
+const LEVEL_SEARCH_CHARS = 40
+
 // Only the start of a line is searched, so "ERROR" typed inside a message does not count.
-export const LEVEL_WORD = /\b(ERROR|FATAL|SEVERE|WARN|WARNING|INFO|DEBUG|TRACE)\b/
-export const LEVEL_SEARCH_CHARS = 40
+export const findLevelWord = (text: string): { word: string; start: number; end: number } | undefined => {
+    const match = LEVEL_WORD.exec(text.slice(0, LEVEL_SEARCH_CHARS))
+    return match ? { word: match[1], start: match.index, end: match.index + match[0].length } : undefined
+}
 // Stack frames, "Caused by:" and blank lines belong to the entry above them.
 const CONTINUATION = /^(\s|$|Caused by:|Suppressed:|\.\.\. \d+ (more|common))|^[\w.$]+(Exception|Error)\b/
 
 export const levelOf = (text: string, previous: LogLevel): LogLevel => {
-    const word = LEVEL_WORD.exec(text.slice(0, LEVEL_SEARCH_CHARS))?.[1]
+    const word = findLevelWord(text)?.word
     if (word) {
         if (word === 'ERROR' || word === 'FATAL' || word === 'SEVERE') {
             return 'error'
