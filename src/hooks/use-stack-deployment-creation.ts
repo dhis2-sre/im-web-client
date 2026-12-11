@@ -25,7 +25,7 @@ const deploymentFields = (values: AnyObject) => ({ name: values.name, group: val
 
 const presetFailure = (error: unknown) => {
     console.error(error)
-    return { error: errorMessage(error) }
+    return { error: nameRefusal(errorMessage(error)) }
 }
 
 /* Creates a deployment with an instance of the given stack plus any opted-in companion stacks, in

@@ -6,7 +6,7 @@ describe('nameReason', () => {
         ['a deployment named "x" already exists in group "play"', 'Another instance in this group has this name'],
         ['a preset named "x" already exists in group "play"', 'Another preset in this group has this name'],
         [
-            "name must be at most 63 characters of lowercase letters, digits and '-', start with a letter and end with a letter or digit",
+            "name must consist of lowercase letters, digits and '-', start with a letter and end with a letter or digit",
             'Use only lowercase letters, numbers and hyphens, starting with a letter and ending with a letter or number',
         ],
         ['something new', 'Something new'],

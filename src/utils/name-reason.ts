@@ -12,7 +12,7 @@ const TAKEN = /^an? (deployment|instance|preset) named ".*" already exists/
 /* Why one name can't be used. */
 export const nameReason = (reason: string) => {
     const max = maxLength(reason)
-    if (max && !reason.includes('lowercase')) {
+    if (max) {
         return `Use ${max} characters or fewer`
     }
     const taken = reason.match(TAKEN)
