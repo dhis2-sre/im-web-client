@@ -29,7 +29,9 @@ export const AuthProvider: FC = () => {
     const isAdministrator = useMemo(() => currentUser?.groups.some((group) => group.name === 'administrators'), [currentUser])
 
     const [, getTokens] = useAuthAxios({ method: 'POST', url: '/tokens', headers: { 'Content-Type': 'application/json' }, data: {} }, { manual: true, autoCatch: false })
-    const [, getUser] = useAuthAxios<User>({ method: 'GET', url: '/me' }, { manual: true, autoCatch: false })
+    /* Not cancelled by a second call. A development build mounts twice, the second check would
+     * cancel the first, and a cancelled check reads as a session that has ended. */
+    const [, getUser] = useAuthAxios<User>({ method: 'GET', url: '/me' }, { manual: true, autoCatch: false, autoCancel: false })
     const [, requestLogout] = useAuthAxios({ method: 'DELETE', url: '/users' }, { manual: true })
 
     const [checkingUser, setCheckingUser] = useState(true)
