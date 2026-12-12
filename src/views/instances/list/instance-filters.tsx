@@ -18,35 +18,28 @@ const STATUS_OPTIONS: { value: Filters['status']; label: string }[] = [
 /* The Instances list's filters, kept in the URL and remembered for the tab (see useSavedSearchParams).
  * "Only mine" stays in the browser instead, since in a shared link it would mean whoever opened it. */
 export const useInstanceFilters = () => {
-    const { params, setParams } = useSavedSearchParams('instanceFilters')
+    const { params, update, clear: clearParams } = useSavedSearchParams('instanceFilters')
     const filters = useMemo(() => readFilters(params), [params])
     const { onlyMine, setOnlyMine, isShown } = useOnlyMine('showOnlyMyInstances')
     // shortcut: the clock is read once when the list mounts, so "expiring soon" doesn't move while the page stays open; tick it if that matters.
     const [now] = useState(Date.now)
 
-    /* Replacing rather than pushing, like useSavedSearchParams' own setter, but several filters at once. */
     const set = useCallback(
         (change: Partial<Filters>) =>
-            setParams(
-                (current) => {
-                    const next = new URLSearchParams(current)
-                    for (const [key, value] of Object.entries(change) as [keyof Filters, Filters[keyof Filters]][]) {
-                        if (isDefault(key, value)) {
-                            next.delete(PARAMS[key])
-                        } else {
-                            next.set(PARAMS[key], value === true ? '1' : String(value))
-                        }
-                    }
-                    return next
-                },
-                { replace: true }
+            update(
+                Object.fromEntries(
+                    (Object.entries(change) as [keyof Filters, Filters[keyof Filters]][]).map(([key, value]) => {
+                        const text = value === true ? '1' : String(value)
+                        return [PARAMS[key], isDefault(key, value) ? null : text]
+                    })
+                )
             ),
-        [setParams]
+        [update]
     )
     const clear = useCallback(() => {
-        set({ search: '', group: 'all', status: 'all', expiringSoon: false })
+        clearParams()
         setOnlyMine(false)
-    }, [set, setOnlyMine])
+    }, [clearParams, setOnlyMine])
     const active = onlyMine || filters.search.trim() !== '' || filters.group !== 'all' || filters.status !== 'all' || filters.expiringSoon
 
     /* The filters that are set once and left, rather than typed into, so the list can load components

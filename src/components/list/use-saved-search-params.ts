@@ -1,21 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
-
-const readSaved = (storageKey: string) => {
-    try {
-        return sessionStorage.getItem(storageKey) ?? ''
-    } catch {
-        return ''
-    }
-}
-
-const save = (storageKey: string, query: string) => {
-    try {
-        sessionStorage.setItem(storageKey, query)
-    } catch {
-        // Without storage the filters last only as long as the address, which is no reason to fail.
-    }
-}
+import { readStored, writeStored } from '../../utils/storage.ts'
 
 /* A list's filters in the URL, so a filtered list can be shared as a link, and remembered for the tab,
  * so a plain link to the list (the sidebar, a breadcrumb) comes back to them. Per tab rather than for
@@ -26,26 +11,28 @@ export const useSavedSearchParams = (storageKey: string) => {
     /* Arriving with an empty address brings back the tab's last one, before the first paint so the
      * unfiltered list never flashes. A link that names filters wins, and becomes the saved ones. */
     useLayoutEffect(() => {
-        const saved = readSaved(storageKey)
+        const saved = readStored(storageKey, 'session')
         if (params.size === 0 && saved) {
             setParams(saved, { replace: true })
         }
         // Only on arrival: after that, an empty address means the filters were cleared.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
-    useEffect(() => save(storageKey, params.toString()), [storageKey, params])
+    useEffect(() => writeStored(storageKey, params.toString(), 'session'), [storageKey, params])
 
-    /* Replacing rather than pushing, so typing a search doesn't leave a history entry per letter. An
-     * empty value removes the parameter, so a plain list has a plain address. */
-    const setParam = useCallback(
-        (name: string, value: string) =>
+    /* Several filters at once. Replacing rather than pushing, so typing a search doesn't leave a history
+     * entry per letter. An empty value removes the parameter, so a plain list has a plain address. */
+    const update = useCallback(
+        (patch: Record<string, string | null>) =>
             setParams(
                 (current) => {
                     const next = new URLSearchParams(current)
-                    if (value) {
-                        next.set(name, value)
-                    } else {
-                        next.delete(name)
+                    for (const [name, value] of Object.entries(patch)) {
+                        if (value) {
+                            next.set(name, value)
+                        } else {
+                            next.delete(name)
+                        }
                     }
                     return next
                 },
@@ -53,6 +40,7 @@ export const useSavedSearchParams = (storageKey: string) => {
             ),
         [setParams]
     )
+    const clear = useCallback(() => setParams(new URLSearchParams(), { replace: true }), [setParams])
 
-    return { params, setParams, setParam }
+    return { params, update, clear }
 }

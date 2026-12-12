@@ -1,4 +1,5 @@
-import type { Database } from '../types/index.ts'
+import { useMemo } from 'react'
+import type { Database, GroupsWithDatabases } from '../types/index.ts'
 import { useAuthAxios } from './use-auth-axios.ts'
 
 /* An instance stores its database as an id, so anything showing that parameter back has to resolve
@@ -18,4 +19,17 @@ export const useDatabaseLabel = (databaseId?: string) => {
     }
 
     return { label: data.groupName ? `${data.groupName}/${data.name}` : data.name, loading: false }
+}
+
+/* The same labels for a whole list at once, from one request rather than one per row. Keyed by id as the
+ * parameter holds it, a string. An id the map doesn't have is shown as it is, like the fallback above, but
+ * not while pending, when every id would be missing and the list would flash numbers. */
+export const useDatabaseLabels = (enabled = true) => {
+    const [{ data, error }] = useAuthAxios<GroupsWithDatabases[]>('/databases', { manual: !enabled, autoCatch: true })
+
+    const labels = useMemo(
+        () => new Map((data ?? []).flatMap(({ name: group, databases = [] }) => databases.map(({ id, name }) => [String(id), group ? `${group}/${name}` : (name ?? '')]))),
+        [data]
+    )
+    return { labels, pending: enabled && !data && !error }
 }

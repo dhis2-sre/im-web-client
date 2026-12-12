@@ -1,22 +1,21 @@
-import { Button } from '@dhis2/ui'
 import { FORM_ERROR, setIn } from 'final-form'
 import type { AnyObject } from 'final-form'
 import type { FC } from 'react'
 import { useCallback, useMemo } from 'react'
-import { Form, useFormState } from 'react-final-form'
+import { Form } from 'react-final-form'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Page, useActionAlert } from '../../components/index.ts'
 import { useAuthAxios, useUncopyable } from '../../hooks/index.ts'
 import { missingUncopyable } from '../../hooks/preset-payloads.ts'
 import { useGroupedStackParameters } from '../../hooks/use-grouped-stack-parameters.ts'
-import { useStackDeploymentCreation } from '../../hooks/use-stack-deployment-creation.ts'
+import { usePresetSave } from '../../hooks/use-preset-save.ts'
 import type { Deployment } from '../../types/index.ts'
-import { initialValuesFor, useCompanionRemovalConfirm } from '../instances/dhis2-v2/companion-removal.tsx'
-import { deploymentHasInstanceOf } from '../instances/dhis2-v2/deployment-instances.ts'
-import { Dhis2V2Form, STACK_ID } from '../instances/dhis2-v2/dhis2-v2-form.tsx'
-import { presetFormValues } from '../instances/dhis2-v2/preset-values.ts'
-import { DEFAULT_TTL_SECONDS } from '../instances/fields/ttl-presets.ts'
-import styles from '../instances/styles.module.css'
+import { initialValuesFor, useCompanionRemovalConfirm } from '../instance-form/companion-removal.tsx'
+import { deploymentHasInstanceOf } from '../instance-form/deployment-instances.ts'
+import { Dhis2V2Form, STACK_ID } from '../instance-form/dhis2-v2-form.tsx'
+import { DEFAULT_TTL_SECONDS } from '../instance-form/fields/ttl-presets.ts'
+import formStyles from '../instance-form/form.module.css'
+import { presetFormValues } from '../instance-form/preset-values.ts'
 import { CopyNotice } from './copy-notice.tsx'
 
 type Kind = 'new' | 'edit' | 'duplicate' | 'instance'
@@ -29,26 +28,6 @@ const kindOf = ({ id, from, instanceId }: { id?: string; from: string | null; in
         return 'duplicate'
     }
     return instanceId ? 'instance' : 'new'
-}
-
-const NEW_VALUES = { ttl: DEFAULT_TTL_SECONDS }
-
-/* Saving before the stack parameters load would store a preset without them. */
-const PresetFormActions: FC<{ isEdit: boolean; parametersReady: boolean; onCancel: () => void }> = ({ isEdit, parametersReady, onCancel }) => {
-    const { submitError, submitting, modifiedSinceLastSubmit, pristine, invalid } = useFormState({
-        subscription: { submitError: true, submitting: true, modifiedSinceLastSubmit: true, pristine: true, invalid: true },
-    })
-    const disabled = !parametersReady || (isEdit && pristine) || submitting || (invalid && !submitError) || (submitError && !modifiedSinceLastSubmit)
-    return (
-        <div className={styles.actions}>
-            <Button primary disabled={disabled} loading={submitting} type="submit">
-                {isEdit ? 'Save' : 'Save preset'}
-            </Button>
-            <Button secondary disabled={submitting} onClick={onCancel}>
-                Cancel
-            </Button>
-        </div>
-    )
 }
 
 /* New, edit, duplicate and save-from-an-instance share one page. Only edit changes the preset it
@@ -64,8 +43,8 @@ export const PresetForm: FC = () => {
     const sourceUrl = { new: undefined, edit: `/presets/${id}`, duplicate: `/presets/${from}`, instance: `/deployments/${instanceId}` }[kind]
     const [{ data: source, error }] = useAuthAxios<Deployment>({ url: sourceUrl }, { manual: !sourceUrl, useCache: false })
 
-    const { companions, getIncludedParameters, loading: parametersLoading, error: parametersError } = useGroupedStackParameters(STACK_ID)
-    const { savePreset, updatePreset, activeStacks } = useStackDeploymentCreation(STACK_ID, getIncludedParameters, companions)
+    const { companions, stackDefaults, getIncludedParameters, loading: stacksLoading } = useGroupedStackParameters(STACK_ID)
+    const { savePreset, updatePreset, activeStacks } = usePresetSave({ stackName: STACK_ID, getIncludedParameters, companions })
     const uncopyable = useUncopyable([STACK_ID, ...companions.map((companion) => companion.name)])
 
     const parent =
@@ -102,18 +81,21 @@ export const PresetForm: FC = () => {
         [isCopy, uncopyable, activeStacks]
     )
 
+    /* An edit starts from the preset alone. Everything else starts from the stack defaults, with the source
+     * laid over them, so it waits for the stacks. */
     const initialValues = useMemo(() => {
-        if (kind === 'new') {
-            return NEW_VALUES
+        if (kind === 'edit') {
+            return source && { ...initialValuesFor(source), name: source.name, groupName: source.groupName }
         }
-        if (!source) {
+        if (stacksLoading) {
             return undefined
         }
-        if (kind === 'edit') {
-            return { ...initialValuesFor(source), name: source.name, groupName: source.groupName }
+        const blank = { ttl: DEFAULT_TTL_SECONDS, ...stackDefaults }
+        if (kind === 'new') {
+            return blank
         }
-        return { ...presetFormValues(source, { mainStackName: STACK_ID, initialValues: NEW_VALUES }), name: kind === 'duplicate' ? `${source.name}-copy` : source.name }
-    }, [kind, source])
+        return source && { ...presetFormValues(source, { mainStackName: STACK_ID, initialValues: blank }), name: kind === 'duplicate' ? `${source.name}-copy` : source.name }
+    }, [kind, source, stacksLoading, stackDefaults])
 
     const loadError =
         kind === 'instance'
@@ -132,7 +114,7 @@ export const PresetForm: FC = () => {
 
     return (
         <Page parent={parent} title={title} description={kind === 'new' ? 'A saved configuration to start new instances from. Nothing is deployed.' : undefined}>
-            <div className={styles.form}>
+            <div className={formStyles.form}>
                 {isCopy && source && <CopyNotice source={source.name ?? ''} />}
                 <Form onSubmit={kind === 'edit' ? submitEdit : submitNew} initialValues={initialValues} validate={validate} keepDirtyOnReinitialize>
                     {({ handleSubmit }) => (
@@ -141,7 +123,6 @@ export const PresetForm: FC = () => {
                             handleCancel={cancel}
                             mode={kind === 'edit' ? 'edit-preset' : 'new-preset'}
                             deployment={kind === 'edit' ? source : undefined}
-                            actions={<PresetFormActions isEdit={kind === 'edit'} parametersReady={!parametersLoading && !parametersError} onCancel={cancel} />}
                         />
                     )}
                 </Form>

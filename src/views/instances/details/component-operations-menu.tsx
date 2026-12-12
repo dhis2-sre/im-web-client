@@ -3,8 +3,7 @@ import type { FC } from 'react'
 import { ActionsMenu, useActionAlert } from '../../../components/index.ts'
 import { useAuthAxios } from '../../../hooks/index.ts'
 import { InstanceComponent, InstanceComponentReplica } from '../../../types/index.ts'
-import { grafanaLogsUrl } from '../../../utils/grafana-logs.ts'
-import { SaveAsModal } from './save-as-modal.tsx'
+import { SaveAsModal } from '../save-as/save-as-modal.tsx'
 
 export const ComponentOperationsMenu: FC<{
     instanceId: number
@@ -14,18 +13,16 @@ export const ComponentOperationsMenu: FC<{
     /* For a replica listed under its component: only what acts on that one replica, since the
      * component's row already offers what acts on all of them. */
     replicaOnly?: boolean
-    namespace?: string
     instanceName?: string
-    groupId?: number
     groupName?: string
+    grafanaUrl?: string
     onChanged: () => void
     onShowLogs: (replica: InstanceComponentReplica) => void
-}> = ({ instanceId, stackName, component, replica, replicaOnly, namespace, instanceName, groupId, groupName, onChanged, onShowLogs }) => {
+}> = ({ instanceId, stackName, component, replica, replicaOnly, instanceName, groupName, grafanaUrl, onChanged, onShowLogs }) => {
     const [showSaveAs, setShowSaveAs] = useState(false)
     const alert = useActionAlert()
     const [, execute] = useAuthAxios({ method: 'PUT', url: '' }, { manual: true, autoCancel: false })
 
-    const grafanaUrl = grafanaLogsUrl({ namespace, instanceName, groupId, component: component.name })
     const supports = (operation: string) => component.supportedOperations.includes(operation) && (!replicaOnly || operation === 'logs')
     const backsUp = supports('databaseSave') || supports('filestoreBackup')
 

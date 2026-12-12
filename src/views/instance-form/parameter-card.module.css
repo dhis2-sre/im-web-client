@@ -1,0 +1,96 @@
+.checks {
+    display: grid;
+    gap: var(--spacers-dp12) var(--spacers-dp16);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.subsection {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp12);
+}
+
+.subheading {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--colors-grey800);
+}
+
+/* A section that belongs to a choice made above it, such as the file store's. */
+.inset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp12);
+    padding: var(--spacers-dp16);
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+    background: var(--colors-grey050);
+}
+
+.insetTitle {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.advanced {
+    padding: 0 var(--spacers-dp16) var(--spacers-dp12);
+}
+
+/* The Advanced toggle as a full-width quiet button inside the card's padding: no fill until hovered, a chevron
+ * that turns down when open, then the title. */
+.advanced > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp4);
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: var(--spacers-dp8) var(--spacers-dp8);
+    border-radius: 4px;
+    list-style: none;
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--colors-grey900);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 150ms ease-out;
+}
+
+.advanced > summary::-webkit-details-marker {
+    display: none;
+}
+
+.advanced > summary:hover {
+    background: var(--colors-grey100);
+}
+
+.advanced > summary:focus-visible {
+    outline: 2px solid var(--colors-blue600);
+    outline-offset: -2px;
+}
+
+.advancedChevron {
+    display: flex;
+    color: var(--colors-grey700);
+    transition: transform 150ms ease-out;
+}
+
+.advanced[open] .advancedChevron {
+    transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .advanced > summary,
+    .advancedChevron {
+        transition: none;
+    }
+}
+
+.advancedBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp24);
+    padding: var(--spacers-dp16) 0 var(--spacers-dp12);
+}

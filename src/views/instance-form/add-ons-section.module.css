@@ -1,0 +1,111 @@
+.note {
+    margin: 0;
+    font-size: var(--text-md);
+    color: var(--colors-grey700);
+}
+
+/* Inline code, as chat apps set it: a literal value in a small light box. */
+.code {
+    padding: 1px var(--spacers-dp4);
+    border: 1px solid var(--colors-grey300);
+    border-radius: 3px;
+    background: var(--colors-grey100);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    color: inherit;
+}
+
+/* Add-ons: a heading on the page, a row of tiles to add them, then a card for each added one. */
+.addOnsHeading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp4);
+    margin: var(--spacers-dp24) 0 var(--spacers-dp8);
+}
+
+.addOnsHeading h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--colors-grey900);
+}
+
+.addOnsHeading p {
+    margin: 0;
+    font-size: var(--text-md);
+    color: var(--colors-grey700);
+}
+
+.tiles {
+    display: grid;
+    gap: var(--spacers-dp12);
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp8);
+    padding: var(--spacers-dp16);
+    border: 1px dashed var(--colors-grey500);
+    border-radius: 4px;
+    background: var(--colors-white);
+}
+
+.tile.added {
+    border-style: solid;
+    border-color: var(--colors-teal600);
+    background: var(--colors-teal050);
+}
+
+.tileName {
+    font-size: var(--text-lg);
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.tileDescription {
+    margin: 0 0 var(--spacers-dp4);
+    font-size: var(--text-md);
+    line-height: 1.4;
+    color: var(--colors-grey700);
+}
+
+.tileAction {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacers-dp8);
+    min-height: 28px;
+}
+
+/* An added tile's Remove stays in place but shows only while the tile is hovered or holds focus, and always
+ * where there is no hover. */
+.tileRemove {
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+}
+
+.tile:hover .tileRemove,
+.tile:focus-within .tileRemove {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .tileRemove {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tileRemove {
+        transition: none;
+    }
+}
+
+.addedLabel {
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--colors-teal700);
+}

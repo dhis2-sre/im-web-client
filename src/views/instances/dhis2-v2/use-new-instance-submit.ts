@@ -3,7 +3,9 @@ import type { AnyObject, FormApi } from 'final-form'
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useActionAlert } from '../../../components/index.ts'
-import type { useStackDeploymentCreation } from '../../../hooks/use-stack-deployment-creation.ts'
+import type { useBulkDeploy } from '../../../hooks/use-bulk-deploy.ts'
+import type { useDeploymentCreation } from '../../../hooks/use-deployment-creation.ts'
+import type { usePresetSave } from '../../../hooks/use-preset-save.ts'
 import type { Deployment } from '../../../types/index.ts'
 import { savePresetFirst } from './save-preset-first.ts'
 
@@ -13,7 +15,14 @@ type Snapshot = { values: AnyObject; dirtyFields: Record<string, boolean>; form:
  * first, so a preset that can't be saved stops before anything is created. A form filled from a preset only
  * prefills: it creates from the preset and never changes it. */
 export const useNewInstanceSubmit = (
-    { createDeployment, createFromPreset, savePreset, bulkDeploy }: ReturnType<typeof useStackDeploymentCreation>,
+    {
+        createDeployment,
+        createFromPreset,
+        savePreset,
+        bulkDeploy,
+    }: Pick<ReturnType<typeof useDeploymentCreation>, 'createDeployment' | 'createFromPreset'> &
+        Pick<ReturnType<typeof usePresetSave>, 'savePreset'> &
+        ReturnType<typeof useBulkDeploy>,
     sourcePreset: Deployment | undefined,
     onPresetSaved: () => void
 ) => {

@@ -6,7 +6,7 @@ import modalStyles from '../../../components/modal-fields.module.css'
 import { useAuthAxios } from '../../../hooks/index.ts'
 import { Deployment } from '../../../types/index.ts'
 import { refusalMessage } from '../../../utils/deploy-state.ts'
-import { ExtendTtlSelect } from '../fields/extend-ttl-select.tsx'
+import { ExtendTtlSelect } from '../../instance-form/fields/extend-ttl-select.tsx'
 import styles from './extend-lifetime-modal.module.css'
 
 /* The Lifetime field of the edit form on its own, offering only later ends: its presets count from

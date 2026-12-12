@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router-dom'
 import { DetailsTable, MetaFact, MetaLine, MomentFromNow, Mono, Page, Panel } from '../../components/index.ts'
 import { useAuthAxios } from '../../hooks/index.ts'
 import { Group } from '../../types/generated/models/Group.ts'
-import { EditGroupModal } from './edit-group-modal.tsx'
+import { GroupModal } from './group-modal.tsx'
 
 /* Whether people can deploy to it, where it runs and when it last changed, in the database page's
  * order. */
@@ -60,7 +60,7 @@ export const GroupDetails: FC = () => {
             )}
 
             {showEditModal && group && (
-                <EditGroupModal
+                <GroupModal
                     group={group}
                     onComplete={() => {
                         setShowEditModal(false)

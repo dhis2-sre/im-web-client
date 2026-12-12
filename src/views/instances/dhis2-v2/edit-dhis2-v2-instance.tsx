@@ -5,8 +5,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Page } from '../../../components/index.ts'
 import { useDeploymentDetails, useDeploymentEdit } from '../../../hooks/index.ts'
 import { useGroupedStackParameters } from '../../../hooks/use-grouped-stack-parameters.ts'
-import { initialValuesFor, useCompanionRemovalConfirm } from './companion-removal.tsx'
-import { Dhis2V2Form, STACK_ID } from './dhis2-v2-form.tsx'
+import { initialValuesFor, useCompanionRemovalConfirm } from '../../instance-form/companion-removal.tsx'
+import { Dhis2V2Form, STACK_ID } from '../../instance-form/dhis2-v2-form.tsx'
 
 export const EditDhis2V2Instance: FC = () => {
     const navigate = useNavigate()

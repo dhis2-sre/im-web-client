@@ -1,6 +1,6 @@
 import { IconChevronDown16, IconLogOut16 } from '@dhis2/ui'
 import { type FC, useCallback, useEffect, useRef, useState } from 'react'
-import { useAuth } from '../hooks/index.ts'
+import { useAuth, useDismiss } from '../hooks/index.ts'
 import { useActionAlert } from './actions/use-action-alert.ts'
 import { IDENTICON_SIZE, identicon } from './identicon.ts'
 import styles from './user-menu.module.css'
@@ -26,31 +26,18 @@ export const UserMenu: FC<{ email: string }> = ({ email }) => {
     const trigger = useRef<HTMLButtonElement>(null)
     const firstItem = useRef<HTMLButtonElement>(null)
 
-    /* Closes on Escape, on a press anywhere else and when focus moves elsewhere. Listening on the document
-     * rather than covering the page means the press that closes the menu still reaches what it was aimed at. */
     useEffect(() => {
-        if (!open) {
-            return
-        }
-        firstItem.current?.focus()
-        const isOutside = (target: EventTarget | null) => !wrapper.current?.contains(target as Node)
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                setOpen(false)
-                trigger.current?.focus()
-            }
-        }
-        const onPointerDown = (e: PointerEvent) => isOutside(e.target) && setOpen(false)
-        const onFocusIn = (e: FocusEvent) => isOutside(e.target) && setOpen(false)
-        document.addEventListener('keydown', onKeyDown)
-        document.addEventListener('pointerdown', onPointerDown)
-        document.addEventListener('focusin', onFocusIn)
-        return () => {
-            document.removeEventListener('keydown', onKeyDown)
-            document.removeEventListener('pointerdown', onPointerDown)
-            document.removeEventListener('focusin', onFocusIn)
+        if (open) {
+            firstItem.current?.focus()
         }
     }, [open])
+    const dismiss = useCallback((reason: 'escape' | 'outside') => {
+        setOpen(false)
+        if (reason === 'escape') {
+            trigger.current?.focus()
+        }
+    }, [])
+    useDismiss(open, wrapper, dismiss)
 
     const onLogout = useCallback(async () => {
         try {
