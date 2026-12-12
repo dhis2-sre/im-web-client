@@ -1,0 +1,357 @@
+/* The lab panel sits fixed on the right; the page keeps clear of it. */
+.withPanel {
+    margin-right: 400px;
+}
+
+.panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    width: 400px;
+    overflow-y: auto;
+    padding: var(--spacers-dp16);
+    background: var(--colors-grey050);
+    border-left: 1px solid var(--colors-grey400);
+    font-size: var(--text-sm);
+    line-height: 16px;
+    color: var(--colors-grey900);
+}
+
+.panelHead {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: var(--spacers-dp12);
+    font-size: var(--text-md);
+}
+
+.control {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: var(--spacers-dp8);
+}
+
+.control select {
+    font: inherit;
+    padding: 4px;
+}
+
+.presetNote {
+    margin: 0 0 var(--spacers-dp12);
+    color: var(--colors-grey700);
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 var(--spacers-dp12);
+    padding: var(--spacers-dp8);
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+}
+
+.options legend {
+    padding: 0 4px;
+    font-weight: 500;
+}
+
+.matrix {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+.matrix td {
+    width: 28px;
+}
+
+.matrix th,
+.matrix td {
+    padding: 2px;
+    text-align: center;
+    font-weight: normal;
+}
+
+.matrix thead th {
+    font-size: 11px;
+    color: var(--colors-grey700);
+}
+
+.matrix tbody tr:hover {
+    background: var(--colors-grey200);
+}
+
+.matrix .itemName {
+    width: 100%;
+    text-align: left;
+    cursor: help;
+}
+
+.matrix .kind {
+    padding-top: var(--spacers-dp12);
+    text-align: left;
+    font-weight: 500;
+}
+
+.proposed {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 4px;
+    font-size: 10px;
+    color: var(--colors-yellow800);
+    background: var(--colors-yellow050);
+    border-radius: 3px;
+}
+
+.legend {
+    margin: var(--spacers-dp8) 0;
+    color: var(--colors-grey700);
+}
+
+.copy {
+    font: inherit;
+    padding: 6px 10px;
+}
+
+.showPanel {
+    position: fixed;
+    right: var(--spacers-dp16);
+    bottom: 64px;
+    z-index: 20;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: var(--text-sm);
+    background: var(--colors-grey900);
+    color: var(--colors-white);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.linkButton {
+    padding: 0;
+    font: inherit;
+    color: var(--colors-blue700);
+    background: none;
+    border: none;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* The tab bar joins the band: white, edge to edge, under its rule. */
+.tabStrip {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp16);
+    margin: calc(var(--spacers-dp16) * -1) calc(var(--spacers-dp16) * -1) 0;
+    padding-inline: var(--spacers-dp16) var(--spacers-dp16);
+    background: var(--colors-white);
+    border-bottom: 1px solid var(--colors-grey400);
+}
+
+.tabs {
+    flex: 1;
+    min-width: 0;
+}
+
+/* The dhis2 TabBar draws its own rule and shadow; the strip's rule replaces them. */
+.tabs.tabs div {
+    box-shadow: none;
+}
+
+.tabActions {
+    display: flex;
+    gap: 6px;
+}
+
+.area {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp16);
+}
+
+.stackedHeading {
+    margin: var(--spacers-dp8) 0 0;
+    font-size: var(--text-lg);
+    font-weight: 500;
+}
+
+.section,
+.danger {
+    padding: var(--spacers-dp16);
+    background: var(--colors-white);
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+}
+
+.danger {
+    border-color: var(--colors-red200);
+}
+
+.sectionTitle {
+    margin: 0 0 var(--spacers-dp12);
+    font-size: var(--text-md);
+    font-weight: 500;
+}
+
+.toolbar {
+    display: flex;
+    gap: 6px;
+}
+
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacers-dp16) var(--spacers-dp48);
+    margin: 0;
+    padding: var(--spacers-dp16);
+    background: var(--colors-white);
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+}
+
+.fact {
+    display: grid;
+    grid-template-columns: 32px auto;
+    gap: 12px;
+    min-width: 140px;
+}
+
+.factIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-top: 3px;
+    color: var(--colors-grey700);
+    background: var(--colors-grey050);
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+}
+
+.factLabel {
+    font-size: var(--text-sm);
+    line-height: 16px;
+    color: var(--colors-grey700);
+}
+
+.factValue {
+    margin: 2px 0 0;
+    font-size: var(--text-lg);
+    line-height: 22px;
+    color: var(--colors-grey900);
+    font-variant-numeric: tabular-nums;
+}
+
+.factNote {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 16px;
+    color: var(--colors-grey600);
+}
+
+.rows {
+    display: flex;
+    flex-direction: column;
+}
+
+.row + .row {
+    margin-top: var(--spacers-dp16);
+    padding-top: var(--spacers-dp16);
+    border-top: 1px solid var(--colors-grey200);
+}
+
+.rowTitle {
+    font-size: var(--text-md);
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.rowNote {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: 20px;
+    color: var(--colors-grey700);
+}
+
+.rowButton {
+    display: flex;
+    gap: var(--spacers-dp8);
+    padding-top: var(--spacers-dp8);
+}
+
+.health {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-md);
+}
+
+.healthRow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp8);
+}
+
+.healthName {
+    min-width: 80px;
+    font-weight: 500;
+}
+
+.muted {
+    color: var(--colors-grey600);
+}
+
+.stackParameters + .stackParameters {
+    margin-top: var(--spacers-dp16);
+}
+
+.stackName {
+    margin: 0 0 var(--spacers-dp8);
+    font-size: var(--text-md);
+    font-weight: 500;
+}
+
+.paramGroup {
+    border-top: 1px solid var(--colors-grey200);
+}
+
+.paramGroup summary {
+    display: flex;
+    gap: var(--spacers-dp8);
+    padding: var(--spacers-dp8) 0;
+    font-size: var(--text-md);
+    cursor: pointer;
+}
+
+.paramTitle {
+    font-weight: 500;
+}
+
+.logs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp8);
+}
+
+.logPick {
+    font-size: var(--text-md);
+}
+
+.paramGroup summary::before {
+    content: '▸';
+    width: 12px;
+    color: var(--colors-grey600);
+}
+
+.paramGroup[open] summary::before {
+    content: '▾';
+}

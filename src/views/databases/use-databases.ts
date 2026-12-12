@@ -1,10 +1,13 @@
 import { useCallback, useMemo } from 'react'
 import { useOnlyMine, useSavedSearchParams } from '../../components/index.ts'
 import { useAuthAxios } from '../../hooks/index.ts'
-import { GroupsWithDatabases } from '../../types/index.ts'
+import type { GroupsWithDatabases } from '../../types/index.ts'
+import type { ManagedDatabase } from './managed-database.ts'
+
+export type GroupWithManagedDatabases = Omit<GroupsWithDatabases, 'databases'> & { databases: ManagedDatabase[] }
 
 export const useDatabases = () => {
-    const [{ data, error, loading }, refetch] = useAuthAxios<GroupsWithDatabases[]>('databases', {
+    const [{ data, error, loading }, refetch] = useAuthAxios<GroupWithManagedDatabases[]>('databases', {
         useCache: false,
     })
     const { onlyMine, setOnlyMine, isShown } = useOnlyMine('showOnlyMyDatabases')
