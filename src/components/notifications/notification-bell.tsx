@@ -2,6 +2,7 @@ import { useAlert } from '@dhis2/app-service-alerts'
 import { IconSubscribe16 } from '@dhis2/ui'
 import { type FC, useCallback, useEffect, useState } from 'react'
 import { useNotificationsContext } from '../../hooks/use-notifications-context.ts'
+import { backupText } from './backup-text.ts'
 import styles from './notification-bell.module.css'
 import { NotificationPanel } from './notification-panel.tsx'
 
@@ -23,10 +24,11 @@ export const NotificationBell: FC = () => {
         () =>
             onSseEvent(({ kind, data }) => {
                 const filestore = kind === 'filestore-backup'
+                const backup = filestore ? undefined : backupText(data.databaseName, data.status)
                 if (data.status === 'success') {
-                    showSuccess({ message: `${filestore ? 'Filestore backed up' : 'Database saved'}: ${data.databaseName}` })
+                    showSuccess({ message: backup ?? `${filestore ? 'Filestore backed up' : 'Database saved'}: ${data.databaseName}` })
                 } else if (data.status === 'error') {
-                    showError({ message: `Couldn't ${filestore ? 'back up filestore' : 'save database'} ${data.databaseName}` })
+                    showError({ message: backup ?? `Couldn't ${filestore ? 'back up filestore' : 'save database'} ${data.databaseName}` })
                 }
             }),
         [onSseEvent, showSuccess, showError]

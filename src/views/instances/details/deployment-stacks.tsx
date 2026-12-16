@@ -31,7 +31,8 @@ const StackComponents: FC<{ stack: DeploymentInstance; live?: DeploymentInstance
  * same judgement as the one beside the page title, for that stack alone: a failed or running deploy
  * first, since its components cannot explain it, otherwise their health now, so a deployed stack
  * with a crashing component is not green. Until the components arrive it says how the deploy went.
- * A stack that serves a page gets its own address; what acts on the whole deployment is in the page header. */
+ * A stack that serves a page gets its own address; what acts on the whole deployment is in the page header.
+ * The "Running" heading is for screen readers only: on the page, the stacks speak for themselves. */
 export const DeploymentStacks: FC<{ deployment: Deployment; components: LiveComponents }> = ({ deployment, components }) => {
     const { instances } = components
     const { stacks: definitions } = useStacks()
@@ -46,7 +47,7 @@ export const DeploymentStacks: FC<{ deployment: Deployment; components: LiveComp
     }
 
     return (
-        <ItemPanelList title="Stacks" hideTitle>
+        <ItemPanelList title="Running" hideTitle>
             {stacks.map((stack) => {
                 const live = instances?.find((candidate) => candidate.instanceId === stack.id)
                 const endpoint = ownEndpoint(definitions.find((definition) => definition.name === stack.stackName))

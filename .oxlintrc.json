@@ -2,7 +2,7 @@
     "$schema": "./node_modules/oxlint/configuration_schema.json",
     "plugins": ["typescript", "react", "import", "jsx-a11y", "unicorn", "oxc"],
     "env": { "browser": true, "node": true, "es2024": true },
-    "ignorePatterns": ["dist/**", "src/types/generated/**", "src/types/generated-types.d.ts", "e2e/**"],
+    "ignorePatterns": ["dist/**", "src/types/generated/**", "src/types/generated-types.d.ts", "e2e/**", "src/mock-api/vendor/**"],
     "categories": {
         "correctness": "error",
         "suspicious": "warn"

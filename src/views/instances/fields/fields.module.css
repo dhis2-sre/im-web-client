@@ -8,6 +8,12 @@
         grid-column: 1 / span 2;
     }
 }
+/* The checkbox belongs to the database select above it, so it sits close under it. */
+.databaseField {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp8);
+}
 .calendarContainer {
     margin-top: 15px;
 }

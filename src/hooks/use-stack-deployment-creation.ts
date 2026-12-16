@@ -3,7 +3,7 @@ import { FORM_ERROR } from 'final-form'
 import type { AnyObject } from 'final-form'
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { BulkDeployRequest, Deployment, SaveDeploymentRequest, SaveInstanceRequest, SavePresetRequest, StackCompanion } from '../types/index.ts'
+import type { BulkDeployRequest, Deployment, DeploymentInstance, SaveDeploymentRequest, SaveInstanceRequest, SavePresetRequest, StackCompanion } from '../types/index.ts'
 import { errorMessage } from '../utils/error-message.ts'
 import { nameRefusal } from '../utils/name-reason.ts'
 import { buildBulkFromPresetRequest, buildEditPresetRequest, buildFromPresetRequest, creationParameters } from './preset-payloads.ts'
@@ -92,6 +92,23 @@ export const useStackDeploymentCreation = (stackName: string, getIncludedParamet
         return { [FORM_ERROR]: nameRefusal(errorMessage(error)) }
     }, [])
 
+    /* Prototype: an instance created to save over its database takes the lock as soon as it exists. A
+     * refusal doesn't stop the deploy: the instance page says who is editing, and offers it again. */
+    const startEditing = useCallback(
+        async (values: AnyObject, created: DeploymentInstance[]) => {
+            const instance = created.find((candidate) => candidate.parameters?.DATABASE_ID?.value)
+            if (!values.editDatabase || !instance) {
+                return
+            }
+            try {
+                await executePost({ url: `/databases/${instance.parameters?.DATABASE_ID?.value}/lock`, data: { instanceId: instance.id } })
+            } catch (error) {
+                console.error(error)
+            }
+        },
+        [executePost]
+    )
+
     const createDeployment = useCallback(
         async (values: AnyObject) => {
             const instances = buildInstances(values)
@@ -103,13 +120,14 @@ export const useStackDeploymentCreation = (stackName: string, getIncludedParamet
                 const data: SaveDeploymentRequest = { ...deploymentFields(values), instances }
                 const { data: deployment } = await executePost({ data })
                 setStatus(names, 'success')
+                await startEditing(values, deployment.instances ?? [])
                 await deployAndOpen(deployment.id)
                 return undefined
             } catch (error) {
                 return creationFailure(error)
             }
         },
-        [executePost, buildInstances, setStatus, deployAndOpen, creationFailure]
+        [executePost, buildInstances, setStatus, deployAndOpen, creationFailure, startEditing]
     )
 
     const createFromPreset = useCallback(
@@ -121,13 +139,14 @@ export const useStackDeploymentCreation = (stackName: string, getIncludedParamet
                 const data = buildFromPresetRequest({ values, dirtyFields, includedParameters: new Set(getIncludedParameters(values)), stackName })
                 const { data: deployment } = await executePost({ url: `/presets/${presetId}/deployments`, data })
                 setStatus(names, 'success')
+                await startEditing(values, deployment.instances ?? [])
                 await deployAndOpen(deployment.id)
                 return undefined
             } catch (error) {
                 return creationFailure(error)
             }
         },
-        [executePost, activeStacks, setStatus, getIncludedParameters, stackName, deployAndOpen, creationFailure]
+        [executePost, activeStacks, setStatus, getIncludedParameters, stackName, deployAndOpen, creationFailure, startEditing]
     )
 
     const savePreset = useCallback(

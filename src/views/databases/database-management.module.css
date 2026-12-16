@@ -1,0 +1,34 @@
+.dialog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp16);
+}
+
+.consequences {
+    margin: 0;
+    padding-left: var(--spacers-dp24);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp4);
+    line-height: 1.5;
+    color: var(--colors-grey900);
+}
+
+.inline {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacers-dp4) var(--spacers-dp12);
+}
+
+.stale {
+    color: var(--colors-yellow800);
+}
+
+.footnote {
+    margin: 0;
+    padding: var(--spacers-dp12) var(--spacers-dp16);
+    border-top: 1px solid var(--colors-grey300);
+    color: var(--colors-grey700);
+    font-size: var(--text-sm);
+}

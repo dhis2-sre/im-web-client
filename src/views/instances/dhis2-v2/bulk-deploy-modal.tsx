@@ -24,7 +24,8 @@ export const BulkDeployModal: FC<{
     initialPrefix: string
     onCancel: () => void
     onDeploy: (prefix: string, count: number) => Promise<BulkDeployError | undefined>
-}> = ({ group, values, initialPrefix, onCancel, onDeploy }) => {
+    editingIgnored?: boolean
+}> = ({ group, values, initialPrefix, onCancel, onDeploy, editingIgnored }) => {
     const [prefix, setPrefix] = useState(initialPrefix)
     const [countInput, setCountInput] = useState('2')
     const [deploying, setDeploying] = useState(false)
@@ -135,6 +136,9 @@ export const BulkDeployModal: FC<{
                     <NoticeBox dense error title={deployError.refused ? 'Nothing was created' : 'Some instances may have been created'}>
                         {deployError.refused ? deployError.message : `${deployError.message} Check the instance list before you try again.`}
                     </NoticeBox>
+                )}
+                {editingIgnored && (
+                    <p className={styles.note}>None of these instances will be editing the database. Only one instance can, so start it from that instance&apos;s page.</p>
                 )}
             </ModalContent>
             <ModalActions>

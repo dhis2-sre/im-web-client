@@ -2,6 +2,7 @@ import { IconAdd16, IconApps16, IconDimensionData16, IconLayoutRows16, IconQueue
 import type { FC } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/index.ts'
+import { PrototypeBar } from '../prototype/prototype-bar.tsx'
 import styles from './layout.module.css'
 import { Mark } from './mark.tsx'
 import { NotificationBell } from './notifications/notification-bell.tsx'
@@ -73,6 +74,7 @@ export const Layout: FC = () => {
             <div className={styles.mainArea}>
                 <Outlet />
             </div>
+            <PrototypeBar />
         </div>
     )
 }

@@ -1,14 +1,11 @@
-import { useState } from 'react'
 import type { FC } from 'react'
 import { ActionsMenu, useActionAlert } from '../../../components/index.ts'
 import { useAuthAxios } from '../../../hooks/index.ts'
 import { InstanceComponent, InstanceComponentReplica } from '../../../types/index.ts'
 import { grafanaLogsUrl } from '../../../utils/grafana-logs.ts'
-import { SaveAsModal } from './save-as-modal.tsx'
 
 export const ComponentOperationsMenu: FC<{
     instanceId: number
-    stackName: string
     component: InstanceComponent
     replica?: InstanceComponentReplica
     /* For a replica listed under its component: only what acts on that one replica, since the
@@ -17,22 +14,19 @@ export const ComponentOperationsMenu: FC<{
     namespace?: string
     instanceName?: string
     groupId?: number
-    groupName?: string
     onChanged: () => void
     onShowLogs: (replica: InstanceComponentReplica) => void
-}> = ({ instanceId, stackName, component, replica, replicaOnly, namespace, instanceName, groupId, groupName, onChanged, onShowLogs }) => {
-    const [showSaveAs, setShowSaveAs] = useState(false)
+}> = ({ instanceId, component, replica, replicaOnly, namespace, instanceName, groupId, onChanged, onShowLogs }) => {
     const alert = useActionAlert()
     const [, execute] = useAuthAxios({ method: 'PUT', url: '' }, { manual: true, autoCancel: false })
 
     const grafanaUrl = grafanaLogsUrl({ namespace, instanceName, groupId, component: component.name })
     const supports = (operation: string) => component.supportedOperations.includes(operation) && (!replicaOnly || operation === 'logs')
-    const backsUp = supports('databaseSave') || supports('filestoreBackup')
 
-    const act = (action: 'restart' | 'reset') => async () => {
+    const act = (action: 'restart') => async () => {
         try {
             await execute({ url: `/instances/${instanceId}/${action}`, params: { selector: component.name } })
-            alert.success(`${action === 'restart' ? 'Restarting' : 'Resetting'} ${component.name}…`)
+            alert.success(`Restarting ${component.name}…`)
             onChanged()
         } catch (error) {
             console.error(error)
@@ -41,31 +35,16 @@ export const ComponentOperationsMenu: FC<{
     }
 
     return (
-        <>
-            {showSaveAs && <SaveAsModal onClose={() => setShowSaveAs(false)} instanceId={instanceId} instanceName={instanceName ?? stackName} groupName={groupName} />}
-            <ActionsMenu
-                label={`Actions for ${replica?.name ?? component.name}`}
-                dataTest={`component-operations-${component.name}`}
-                items={[
-                    /* Only restarting the whole instance asks first: one component restarting takes nothing down for anyone else. */
-                    supports('restart') && { label: 'Restart', onClick: act('restart') },
-                    supports('reset') && {
-                        label: 'Reset',
-                        destructive: true,
-                        confirm: {
-                            title: `Reset ${component.name}?`,
-                            message:
-                                "Replaces its data with the database it was deployed with, so any changes since are lost. Components that read the database restart too. This can't be undone.",
-                            confirmLabel: `Reset ${component.name}`,
-                            destructive: true,
-                        },
-                        onClick: act('reset'),
-                    },
-                    backsUp && { label: 'Back up…', onClick: () => setShowSaveAs(true) },
-                    supports('logs') && replica && { label: 'Logs', onClick: () => onShowLogs(replica) },
-                    !replicaOnly && grafanaUrl && { label: 'Logs in Grafana', onClick: () => void window.open(grafanaUrl, '_blank', 'noopener,noreferrer') },
-                ]}
-            />
-        </>
+        <ActionsMenu
+            label={`Actions for ${replica?.name ?? component.name}`}
+            dataTest={`component-operations-${component.name}`}
+            items={[
+                /* Only restarting the whole instance asks first: one component restarting takes nothing down for anyone else. */
+                supports('restart') && { label: 'Restart', onClick: act('restart') },
+                /* Prototype: resetting and backing up moved to the Database and Backups panels above the stacks. */
+                supports('logs') && replica && { label: 'Logs', onClick: () => onShowLogs(replica) },
+                !replicaOnly && grafanaUrl && { label: 'Logs in Grafana', onClick: () => void window.open(grafanaUrl, '_blank', 'noopener,noreferrer') },
+            ]}
+        />
     )
 }

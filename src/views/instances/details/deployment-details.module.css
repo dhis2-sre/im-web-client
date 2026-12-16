@@ -1,0 +1,18 @@
+/* The tab bar is the foot of the white band: it covers the band's rule and draws the one rule
+ * under the tabs, edge to edge. */
+.tabStrip {
+    position: relative;
+    margin: calc(var(--spacers-dp16) * -1 - 1px) calc(var(--spacers-dp16) * -1) 0;
+    padding-inline: var(--spacers-dp16);
+    background: var(--colors-white);
+    border-bottom: 1px solid var(--colors-grey400);
+}
+
+/* The dhis2 TabBar and each tab draw a rule of their own; the strip's replaces them. The doubled class outranks the TabBar's own styled-jsx rule. */
+.tabStrip.tabStrip div {
+    box-shadow: none;
+}
+
+.tabStrip :global(.tab) {
+    border-bottom-color: transparent;
+}

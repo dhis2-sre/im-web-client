@@ -9,7 +9,7 @@ import preferArrowPlugin from 'eslint-plugin-prefer-arrow'
 import globals from 'globals'
 
 export default tseslint.config(
-    { ignores: ['dist/**', 'src/types/generated/**'] },
+    { ignores: ['dist/**', 'src/types/generated/**', 'src/mock-api/vendor/**'] },
     {
         files: ['**/*.{ts,tsx}'],
         extends: [

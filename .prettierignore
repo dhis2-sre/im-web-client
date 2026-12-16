@@ -1,3 +1,4 @@
 helm
 skaffold.yaml
 src/types/generated
+src/mock-api/vendor

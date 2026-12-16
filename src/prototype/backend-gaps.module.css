@@ -1,0 +1,16 @@
+.code {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    overflow-wrap: anywhere;
+}
+
+.need {
+    width: 18%;
+    font-weight: 500;
+    vertical-align: top;
+}
+
+.cell {
+    vertical-align: top;
+    line-height: 1.5;
+}

@@ -1,0 +1,544 @@
+/* The Data section's one panel, framed like the stacks' panels beside it so the two sections read
+ * as parts of one page. */
+.panel {
+    overflow: clip;
+    background-color: var(--colors-white);
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+}
+
+.muted {
+    color: var(--colors-grey700);
+}
+
+/* The default take: facts on one ruled row, then each action as a row with its sentence and, under it, its button. */
+/* The side-column take: one card, framed like the Running panels beside it, with stacked facts and
+ * the actions as clickable rows. */
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp16);
+    padding: var(--spacers-dp16);
+    background-color: var(--colors-white);
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+}
+
+.sideStats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacers-dp12) var(--spacers-dp16);
+    margin: 0;
+}
+
+.sideActions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp4);
+    padding-top: var(--spacers-dp12);
+    border-top: 1px solid var(--colors-grey300);
+}
+
+/* Lined up with the rows' text, past their icon column. */
+.sideToggle {
+    padding-left: 28px;
+}
+
+.backupList.sideBackupList {
+    margin: var(--spacers-dp4) 0 0 28px;
+    padding: 0;
+    border-top: 1px solid var(--colors-grey200);
+}
+
+/* The facts sit side by side from the left, each with a boxed icon (after Supabase's project
+ * overview), and wrap when the panel is too narrow. Spread across the full width they looked
+ * scattered, so they keep together at their own widths. */
+.factTiles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--spacers-dp16) var(--spacers-dp48);
+    margin: 0;
+    padding: var(--spacers-dp16);
+}
+
+.factTile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Set in type alone, after Vercel's deployment summary: a small grey label, the value bold and
+ * tight in full ink, and a quiet note under it. Every tile uses the same steps and line heights,
+ * so the three values share one baseline across the row. */
+.factTile .label {
+    font-size: var(--text-sm);
+    line-height: 16px;
+    color: var(--colors-grey600);
+}
+
+.factValue {
+    margin: 4px 0 0;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    color: var(--colors-grey900);
+    overflow-wrap: anywhere;
+}
+
+/* The source is a link, but in ink like its neighbours: a faint underline says so, darkening on hover. */
+.factValue a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--colors-grey400);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.factValue a:hover {
+    text-decoration-color: currentcolor;
+}
+
+.factValue .muted {
+    font-weight: 400;
+    color: var(--colors-grey600);
+}
+
+.factNote {
+    margin: 2px 0 0;
+    font-size: var(--text-sm);
+    line-height: 16px;
+    color: var(--colors-grey600);
+}
+
+/* The source database leads: everything in the panel acts on it, so its name is a size up with
+ * when it changed beneath. The last backup and the size follow as smaller facts beside it. */
+.factsBand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--spacers-dp16) 0;
+    padding: var(--spacers-dp16);
+}
+
+.sourceBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-right: var(--spacers-dp32);
+}
+
+.sourceName {
+    font-size: var(--text-lg);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.sourceChanged {
+    font-size: var(--text-sm);
+    color: var(--colors-grey700);
+}
+
+/* The smaller facts start with a rule too, so they read as a group beside the source rather than part of it. */
+.statStrip .fact:first-child {
+    padding-left: var(--spacers-dp24);
+    border-left: 1px solid var(--colors-grey200);
+}
+
+.factStrip {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--spacers-dp12);
+    margin: 0;
+}
+
+/* A short rule between facts, so four of them read as one row rather than a sentence. */
+.factStrip .fact {
+    min-width: 0;
+    padding: 0 var(--spacers-dp24);
+    border-left: 1px solid var(--colors-grey200);
+}
+
+.factStrip .fact:first-child {
+    padding-left: 0;
+    border-left: none;
+}
+
+.actionRows {
+    border-top: 1px solid var(--colors-grey300);
+}
+
+/* Each action reads top to bottom: name, sentence, then its button under them, so the button stays
+ * beside its words however wide the screen is. */
+/* Text only: title, sentence, then the button, starting at the panel's edge in line with the fact
+ * boxes above. The facts row keeps the panel's only icons. */
+.actionRow {
+    padding: var(--spacers-dp16);
+}
+
+/* Save to source, while you hold the edit lock: a blue edge marks the row that is yours to act on.
+ * Drawn inside the row, so its text stays in line with the rows around it. */
+.actionRowMarked {
+    box-shadow: inset 2px 0 0 var(--colors-blue400);
+}
+
+.actionRow + .actionRow {
+    border-top: 1px solid var(--colors-grey200);
+}
+
+.actionText {
+    min-width: 0;
+}
+
+/* Title and sentence share a size and a 20px line, and differ by weight and ink: the title is medium
+ * in full ink, the sentence regular in grey. Both sit on the app's type scale. */
+.actionTitle {
+    font-size: var(--text-md);
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.actionNote {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: 20px;
+    color: var(--colors-grey700);
+}
+
+.actionButton {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacers-dp8) var(--spacers-dp16);
+    padding-top: var(--spacers-dp8);
+}
+
+/* Folded backups sit as one more action row, divided like the rows above it. */
+.backupsAsRow {
+    border-top: 1px solid var(--colors-grey200);
+}
+
+/* Shows or hides the list under the row; it only reveals, so it reads as a quiet link, not a button. */
+.listToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacers-dp4);
+    padding: 0 var(--spacers-dp4);
+    font: inherit;
+    font-size: var(--text-md);
+    color: var(--colors-blue700);
+    background: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.listToggle:hover {
+    text-decoration: underline;
+}
+
+.listToggle:focus-visible {
+    outline: 2px solid var(--colors-blue600);
+    outline-offset: 2px;
+}
+
+/* The list hangs under the row, lined up with its title. */
+.backupList.backupListInRow {
+    margin-top: var(--spacers-dp8);
+    padding: 0;
+    border-top: 1px solid var(--colors-grey200);
+}
+
+.chevron {
+    display: flex;
+    color: currentcolor;
+    transition: transform 120ms ease-out;
+}
+
+.chevron[data-open] {
+    transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chevron {
+        transition: none;
+    }
+}
+
+/* A backup in the list is one step below the row it hangs from: the row's title is medium weight,
+ * each backup's "when" is regular text at the same size, and its exact time and size sit under it on
+ * the facts row's note line. */
+.ago {
+    display: block;
+    font-size: var(--text-md);
+    line-height: 20px;
+    color: var(--colors-grey900);
+}
+
+.exact {
+    display: block;
+    font-size: var(--text-sm);
+    line-height: 16px;
+    color: var(--colors-grey600);
+}
+
+/* The combined take: the seed, when it last changed and how much this instance holds, read as one
+ * row of facts, with every data action at the end of it. Facts and actions wrap beneath each other
+ * on narrow screens rather than squeezing. */
+.combined {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacers-dp16) var(--spacers-dp24);
+    padding: var(--spacers-dp16);
+}
+
+.factRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacers-dp12) var(--spacers-dp32);
+    min-width: 0;
+    margin: 0;
+}
+
+.factRow .fact {
+    min-width: 0;
+}
+
+/* ActionsMenu renders its buttons bare, so the gap between them is set here, as the page header does. */
+.combinedActions,
+.columnActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacers-dp8);
+}
+
+/* This instance's data and the database side by side, stacking when the panel is too narrow to
+ * compare them. The two halves are the panel's subject, so they get the roomier padding; the backups
+ * underneath are a list and sit tighter. */
+.panel {
+    container-type: inline-size;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp12);
+    min-width: 0;
+    padding: var(--spacers-dp16);
+}
+
+.column + .column {
+    border-left: 1px solid var(--colors-grey300);
+}
+
+@container (width < 640px) {
+    .columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .column + .column {
+        border-left: none;
+        border-top: 1px solid var(--colors-grey300);
+    }
+}
+
+/* One heading style for the panel's three parts, the icon quieter than the words. */
+.title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp8);
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.title svg {
+    flex: none;
+    color: var(--colors-grey600);
+}
+
+/* A count beside a heading, in the heading's line but not its weight. */
+.count {
+    font-weight: 400;
+    color: var(--colors-grey700);
+}
+
+.facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp12);
+    margin: 0;
+}
+
+.fact {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.label {
+    color: var(--colors-grey700);
+    font-size: var(--text-sm);
+}
+
+/* Set explicitly: a dd otherwise takes the browser's 16px and black, a size the page uses nowhere else. */
+.value {
+    margin: 0;
+    font-size: var(--text-md);
+    color: var(--colors-grey900);
+    overflow-wrap: anywhere;
+}
+
+/* How full the instance's volume is. Thin and grey: it is a fact, not a warning, until it nearly is. */
+.meter {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: 4px;
+    margin-top: var(--spacers-dp4);
+    overflow: hidden;
+    background-color: var(--colors-grey200);
+    border-radius: 2px;
+}
+
+.meterFill {
+    display: block;
+    height: 100%;
+    background-color: var(--colors-grey600);
+    border-radius: inherit;
+}
+
+.meterFill[data-nearly-full] {
+    background-color: var(--colors-yellow500);
+}
+
+/* Pushed to the foot of the column, so the two columns' actions line up when their facts differ in length. */
+.columnActions {
+    margin-top: auto;
+}
+
+/* The backups are part of the same data, so a rule divides them from the two halves rather than a frame of their own. */
+.backups {
+    border-top: 1px solid var(--colors-grey300);
+}
+
+.backupsHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacers-dp8) var(--spacers-dp16);
+    padding: var(--spacers-dp12) var(--spacers-dp16);
+}
+
+/* Says what a backup is for, at the list's size and in a quieter colour, so the first one has a reason to be taken. */
+.empty {
+    max-width: 60ch;
+    margin: 0;
+    padding: 0 var(--spacers-dp16) var(--spacers-dp16);
+    font-size: var(--text-md);
+    line-height: 1.5;
+    color: var(--colors-grey700);
+}
+
+/* Backups as lines rather than table rows: each a date, its size and its actions, divided by a rule
+ * inset to the panel's padding so the list reads as part of the panel, not a grid laid inside it. */
+.backupList {
+    margin: 0;
+    padding: 0 var(--spacers-dp16) var(--spacers-dp4);
+    list-style: none;
+}
+
+.backup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacers-dp4) var(--spacers-dp16);
+    padding: var(--spacers-dp8) 0;
+    font-size: var(--text-md);
+    color: var(--colors-grey900);
+}
+
+.backup + .backup {
+    border-top: 1px solid var(--colors-grey200);
+}
+
+.date {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.size {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--colors-grey800);
+}
+
+.rowActions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp8);
+}
+
+/* A dialog's sentences, stacked like its fields. */
+.dialog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp16);
+}
+
+.dialog p {
+    margin: 0;
+    line-height: 1.5;
+    color: var(--colors-grey900);
+}
+
+.nameAndExtension {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--spacers-dp12);
+}
+
+.nameAndExtension .name {
+    flex: 1;
+}
+
+.nameAndExtension .extension {
+    line-height: 40px;
+    color: var(--colors-grey700);
+}
+
+/* A tile is as wide as its text, so the size bar gets a width of its own rather than shrinking to it. */
+.factTile .meter {
+    width: 120px;
+}
+
+/* A little more room than its short text needs, so the gap before Source matches the one after Size. */
+.factTileBackup {
+    min-width: 180px;
+}
+
+/* In a panel of its own the list is the panel's lower half: a rule under the action, and each backup
+ * a row padded like the action rows, with its date on the panel's edge. */
+.backupList.cardBackupList {
+    padding: 0;
+    border-top: 1px solid var(--colors-grey300);
+}
+
+.cardBackupList .backup {
+    padding: var(--spacers-dp12) var(--spacers-dp16);
+}
