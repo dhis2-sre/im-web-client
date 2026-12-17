@@ -20,6 +20,8 @@ export const uploadTestDatabase = async (page, dbName = defaultDbName) => {
     // clicking an already-selected @dhis2/ui option is a no-op that leaves the layer's backdrop
     // mounted, which then intercepts the "Choose file" click.
     const groupInput = page.getByTestId('dhis2-uiwidgets-singleselectfield').filter({ hasText: 'Group' }).getByTestId('dhis2-uicore-select-input')
+    // The dialog opens before the groups arrive, so wait for the default to be filled in before reading it.
+    await expect(groupInput).toHaveText(/\S/)
     const currentGroup = await groupInput.textContent()
     if (!currentGroup?.includes(targetGroup)) {
         await groupInput.click()
