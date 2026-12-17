@@ -1,0 +1,23 @@
+/* The instance and preset form: a column of section cards, then the buttons, no wider than 1200px. */
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp16);
+    max-width: 1200px;
+}
+
+/* Fields three to a row, down to one as the card narrows; every field fills its cell. */
+.grid {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--spacers-dp24) var(--spacers-dp16);
+    grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 2 * var(--spacers-dp16)) / 3)), 1fr));
+}
+
+/* Buttons at the end of the form, left-aligned like the rest of it. */
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacers-dp8);
+}

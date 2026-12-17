@@ -1,29 +1,25 @@
-import { DataTable, DataTableBody, DataTableCell, DataTableColumnHeader, DataTableHead, DataTableRow } from '@dhis2/ui'
-import { Link } from 'react-router-dom'
-import { Page } from '../../components/index.ts'
+import type { FC } from 'react'
+import { ListPage } from '../../components/index.ts'
+import type { ListColumn } from '../../components/index.ts'
 import { useStacks } from '../../hooks/index.ts'
+import type { Stack } from '../../types/index.ts'
 
-export const StacksList = () => {
+const columns: ListColumn<Stack>[] = [{ key: 'name', label: 'Name', render: (stack) => stack.name, sortValue: (stack) => stack.name }]
+
+export const StacksList: FC = () => {
     const { stacks, loading, error } = useStacks()
 
     return (
-        <Page title="Stacks" loading={loading} error={error ? { title: "Couldn't load stacks", description: error.message } : undefined}>
-            <DataTable>
-                <DataTableHead>
-                    <DataTableRow>
-                        <DataTableColumnHeader>Name</DataTableColumnHeader>
-                    </DataTableRow>
-                </DataTableHead>
-                <DataTableBody>
-                    {stacks.map((stack) => (
-                        <DataTableRow key={stack.name}>
-                            <DataTableCell>
-                                <Link to={`/stacks/${stack.name}`}>{stack.name}</Link>
-                            </DataTableCell>
-                        </DataTableRow>
-                    ))}
-                </DataTableBody>
-            </DataTable>
-        </Page>
+        <ListPage
+            title="Stacks"
+            columns={columns}
+            // The context holds an empty list until the stacks arrive, which would show as "No stacks"
+            rows={loading || error ? undefined : stacks}
+            rowKey={(stack) => stack.name}
+            rowHref={(stack) => `/stacks/${stack.name}`}
+            loading={loading}
+            error={error ? { title: "Couldn't load stacks", description: error.message } : undefined}
+            empty={{ title: 'No stacks' }}
+        />
     )
 }

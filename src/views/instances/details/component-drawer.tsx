@@ -4,7 +4,6 @@ import type { FC } from 'react'
 import { componentStatus, Drawer, MomentFromNow, replicaStatus, StatusDot, StatusIndicator } from '../../../components/index.ts'
 import { InstanceComponent } from '../../../types/index.ts'
 import { ParameterEntry } from '../../../utils/component-parameters.ts'
-import { grafanaLogsUrl } from '../../../utils/grafana-logs.ts'
 import { ComponentParametersTable } from './component-parameters-table.tsx'
 import styles from './instance-components.module.css'
 import { LogPanel } from './logs/log-panel.tsx'
@@ -21,14 +20,14 @@ export const ComponentDrawer: FC<{
     parameters: ParameterEntry[]
     initialTab: ComponentTab
     initialReplica?: string
-    namespace?: string
-    instanceName?: string
-    groupId?: number
+    grafanaUrl?: string
     onClose: () => void
-}> = ({ instanceId, stackName, component, parameters, initialTab, initialReplica, namespace, instanceName, groupId, onClose }) => {
-    const [tab, setTab] = useState(initialTab)
+}> = ({ instanceId, stackName, component, parameters, initialTab, initialReplica, grafanaUrl, onClose }) => {
+    // The row menu offers Logs only where the component supports it, and so does the drawer
+    const hasLogs = component.supportedOperations.includes('logs')
+    const [tab, setTab] = useState<ComponentTab>(hasLogs ? initialTab : 'details')
     // Mounted on first visit and kept, so going back to Details doesn't lose the reader's filter or place
-    const [logsOpened, setLogsOpened] = useState(initialTab === 'logs')
+    const [logsOpened, setLogsOpened] = useState(tab === 'logs')
     // A replica's Logs button starts a fresh log for it, even when it is the one already showing
     const [logReplica, setLogReplica] = useState({ name: initialReplica, picks: 0 })
     /* Without a pick, the first replica, including one that only turns up while the drawer is open. Held once
@@ -37,7 +36,6 @@ export const ComponentDrawer: FC<{
         setLogReplica({ ...logReplica, name: component.replicas[0].name })
     }
     const replicaName = logReplica.name ?? component.replicas[0]?.name
-    const grafanaUrl = grafanaLogsUrl({ namespace, instanceName, groupId, component: component.name })
 
     /* Opening on Details puts focus on the tabs rather than on Open in Grafana, where Enter would open another
      * tab. A ref rather than an effect, since the drawer's layer mounts its contents a render later. */
@@ -83,9 +81,11 @@ export const ComponentDrawer: FC<{
                         <Tab selected={tab === 'details'} onClick={() => show('details')}>
                             Details
                         </Tab>
-                        <Tab selected={tab === 'logs'} onClick={() => show('logs')}>
-                            Logs
-                        </Tab>
+                        {hasLogs && (
+                            <Tab selected={tab === 'logs'} onClick={() => show('logs')}>
+                                Logs
+                            </Tab>
+                        )}
                     </TabBar>
                 </div>
             }
@@ -126,9 +126,11 @@ export const ComponentDrawer: FC<{
                                                 <MomentFromNow date={replica.createdAt} />
                                             </DataTableCell>
                                             <DataTableCell staticStyle align="right">
-                                                <Button small secondary aria-label={`Logs of ${replica.name}`} onClick={() => showLogs(replica.name)}>
-                                                    Logs
-                                                </Button>
+                                                {hasLogs && (
+                                                    <Button small secondary aria-label={`Logs of ${replica.name}`} onClick={() => showLogs(replica.name)}>
+                                                        Logs
+                                                    </Button>
+                                                )}
                                             </DataTableCell>
                                         </DataTableRow>
                                     ))}

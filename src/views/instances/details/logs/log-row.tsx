@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import type { FC, ReactNode } from 'react'
-import { LEVEL_SEARCH_CHARS, LEVEL_WORD, splitMatches } from './log-lines.ts'
+import { findLevelWord, splitMatches } from './log-lines.ts'
 import type { LogEntry } from './log-lines.ts'
 import styles from './log-panel.module.css'
 
@@ -45,10 +45,10 @@ const LogRowView: FC<{ entry: LogEntry; needle: string }> = ({ entry, needle }) 
         )
     }
     // A line with a level got it from this word, or carries it on from the line above and has none
-    const word = entry.level && LEVEL_WORD.exec(entry.text.slice(0, LEVEL_SEARCH_CHARS))
+    const word = entry.level ? findLevelWord(entry.text) : undefined
     return (
         <div data-log-row className={entry.level ? `${styles.line} ${entry.level === 'error' ? styles.err : styles.warn}` : styles.line}>
-            {highlight(entry.text, needle, word ? { start: word.index, end: word.index + word[0].length } : undefined)}
+            {highlight(entry.text, needle, word)}
         </div>
     )
 }

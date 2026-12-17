@@ -1,5 +1,5 @@
 import type { Deployment } from '../../../types/index.ts'
-import { DAY_IN_SECONDS } from '../fields/ttl-presets.ts'
+import { DAY_IN_SECONDS } from '../../instance-form/fields/ttl-presets.ts'
 import type { DeploymentHealth } from './component-health.ts'
 
 /* The Instances list's filter rules, kept apart from the components that use them so they can be

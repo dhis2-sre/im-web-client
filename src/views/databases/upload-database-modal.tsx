@@ -98,10 +98,6 @@ export const UploadDatabaseModal: FC<UploadDatabaseModalProps> = ({ onClose, onC
         }
     }
 
-    if (groupsLoading) {
-        return null
-    }
-
     return (
         <Modal onClose={loading ? undefined : onClose}>
             <ModalTitle>Upload database</ModalTitle>
@@ -128,7 +124,16 @@ export const UploadDatabaseModal: FC<UploadDatabaseModalProps> = ({ onClose, onC
                     />
                     <span>{format?.extension}</span>
                 </div>
-                <SingleSelectField inputWidth="280px" selected={group} filterable onChange={({ selected }) => setGroup(selected)} label="Group" disabled={loading}>
+                <SingleSelectField
+                    inputWidth="280px"
+                    // The select throws on a value none of its options has, which is every value until the groups arrive
+                    selected={groups?.some(({ name: known }) => known === group) ? group : undefined}
+                    filterable
+                    onChange={({ selected }) => setGroup(selected)}
+                    label="Group"
+                    loading={groupsLoading}
+                    disabled={loading}
+                >
                     {(groups ?? []).map((group) => (
                         <SingleSelectOption key={group.name} label={group.name} value={group.name} />
                     ))}

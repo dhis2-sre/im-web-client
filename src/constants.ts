@@ -1,4 +1,4 @@
-import { Dhis2StackName } from './views/instances/parameters.ts'
+import { Dhis2StackName } from './views/instance-form/parameters.ts'
 
 export const DHIS2_STACK = 'dhis2-v2'
 

@@ -5,6 +5,7 @@ import type { FC } from 'react'
 import { Breadcrumbs, FilterFields, GroupFilter, ListPage, MomentFromNow, OnlyMineFilter, SearchFilter } from '../../components/index.ts'
 import type { Crumb, ListColumn } from '../../components/index.ts'
 import type { Database, GroupsWithDatabases } from '../../types/index.ts'
+import { readStored, writeStored } from '../../utils/storage.ts'
 import { DatabaseActionsMenu } from './database-actions-menu.tsx'
 import { FilestoreMarker, LockMarker } from './database-markers.tsx'
 import { buildFlattenedList, buildTree, getNodeByPath } from './database-tree-utils.ts'
@@ -149,14 +150,7 @@ const treeView = (
     return { crumbs, rows }
 }
 
-/* Storage can be unavailable (blocked site data, some private windows); the list then opens flat. */
-const readViewMode = () => {
-    try {
-        return localStorage.getItem(VIEW_MODE_KEY) === 'hierarchy'
-    } catch {
-        return false
-    }
-}
+const readViewMode = () => readStored(VIEW_MODE_KEY) === 'hierarchy'
 
 export const DatabasesList: FC = () => {
     const { params, groups, groupNames, group, setGroup, clearFilters, total, error, loading, refetch, onlyMine, setOnlyMine, searchTerm, setSearchTerm } = useDatabases()
@@ -165,11 +159,7 @@ export const DatabasesList: FC = () => {
 
     const toggleTree = (next: boolean) => {
         setTree(next)
-        try {
-            localStorage.setItem(VIEW_MODE_KEY, next ? 'hierarchy' : 'flat')
-        } catch {
-            // The choice then lasts only until reload, which is no reason to fail the toggle.
-        }
+        writeStored(VIEW_MODE_KEY, next ? 'hierarchy' : 'flat')
     }
 
     const treeState = tree ? treeView(groups, { group, path: params.get('path') ?? '', query: searchTerm }) : undefined

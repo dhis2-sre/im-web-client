@@ -1,6 +1,7 @@
 import { useAlert } from '@dhis2/app-service-alerts'
 import { IconSubscribe16 } from '@dhis2/ui'
-import { type FC, useCallback, useEffect, useState } from 'react'
+import { type FC, useCallback, useEffect, useRef, useState } from 'react'
+import { useDismiss } from '../../hooks/use-dismiss.ts'
 import { useNotificationsContext } from '../../hooks/use-notifications-context.ts'
 import styles from './notification-bell.module.css'
 import { NotificationPanel } from './notification-panel.tsx'
@@ -41,15 +42,24 @@ export const NotificationBell: FC = () => {
         setOpen(!open)
     }, [open, refresh])
     const close = useCallback(() => setOpen(false), [])
+    const wrapper = useRef<HTMLDivElement>(null)
+    const button = useRef<HTMLButtonElement>(null)
+    const dismiss = useCallback((reason: 'escape' | 'outside') => {
+        setOpen(false)
+        if (reason === 'escape') {
+            button.current?.focus()
+        }
+    }, [])
+    useDismiss(open, wrapper, dismiss)
 
     /* A failed mark-read puts the row back, so say why rather than leave the click looking ignored. */
     const handleMarkRead = useCallback((id: number) => markRead(id).catch(() => showError({ message: "Couldn't mark notification as read" })), [markRead, showError])
     const handleMarkAllRead = useCallback(() => markAllRead().catch(() => showError({ message: "Couldn't mark notifications as read" })), [markAllRead, showError])
 
     return (
-        <div className={styles.wrapper}>
-            {open && <div className={styles.overlay} onClick={close} />}
+        <div ref={wrapper} className={styles.wrapper}>
             <button
+                ref={button}
                 className={`${styles.button} ${open ? styles.active : ''}`}
                 onClick={toggle}
                 aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}

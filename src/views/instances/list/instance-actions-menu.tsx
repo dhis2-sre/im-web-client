@@ -7,8 +7,8 @@ import { useAuthAxios, useDatabaseLabel, useStack } from '../../../hooks/index.t
 import type { Deployment, DeploymentInstanceComponents } from '../../../types/index.ts'
 import { isDeploying, refusalMessage } from '../../../utils/deploy-state.ts'
 import { endpointUrl, ownEndpoint } from '../../../utils/stack-endpoints.ts'
-import { SaveAsModal } from '../details/save-as-modal.tsx'
-import { DATABASE_ID } from '../parameters.ts'
+import { DATABASE_ID } from '../../instance-form/parameters.ts'
+import { SaveAsModal } from '../save-as/save-as-modal.tsx'
 
 // A backup needs one target, so unlike restart and reset this resolves the one instance that owns
 // the database, and it asks the components what they can do rather than matching on stack name.
