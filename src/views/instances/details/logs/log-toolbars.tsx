@@ -4,7 +4,7 @@ import { LabelledInput, MomentFromNow } from '../../../../components/index.ts'
 import type { CopyState } from '../../../../hooks/index.ts'
 import type { InstanceComponent } from '../../../../types/index.ts'
 import type { LevelFilter } from './log-lines.ts'
-import styles from './log-panel.module.css'
+import panelStyles from './log-panel.module.css'
 
 /* No "All": tail=0 makes the server send the whole log, however large, and the browser decode all of it. */
 const TAILS = [100, 1000, 5000]
@@ -32,7 +32,7 @@ export const LogSourceBar: FC<{
     const containers = selected?.containers ?? []
 
     return (
-        <div className={styles.bar}>
+        <div className={panelStyles.bar}>
             {component.replicas.length > 1 && (
                 <SingleSelect dense prefix="Replica" selected={replica} onChange={({ selected: name }) => onReplica(name)}>
                     {component.replicas.map(({ name }) => (
@@ -54,8 +54,8 @@ export const LogSourceBar: FC<{
             </SingleSelect>
             {selected && (
                 <>
-                    <span className={styles.spacer} />
-                    <span className={styles.count}>
+                    <span className={panelStyles.spacer} />
+                    <span className={panelStyles.count}>
                         Started <MomentFromNow date={selected.createdAt} /> · {count(selected.restarts, 'restart', 'restarts')}
                     </span>
                 </>
@@ -84,9 +84,9 @@ export const LogViewBar: FC<{
     onCopy: () => void
     onDownload: () => void
 }> = ({ ref, focusFilter, query, onQuery, matched, level, onLevel, state, paused, onPause, onFollow, wrap, onWrap, copyState, onCopy, onDownload }) => (
-    <div ref={ref} className={styles.bar}>
+    <div ref={ref} className={panelStyles.bar}>
         {/* Focus starts here rather than on Open in Grafana, where Enter would open another tab */}
-        <div className={styles.filter}>
+        <div className={panelStyles.filter}>
             <LabelledInput
                 dense
                 clearable
@@ -99,13 +99,13 @@ export const LogViewBar: FC<{
             />
         </div>
         {matched && (
-            <span className={styles.count}>
+            <span className={panelStyles.count}>
                 {matched.visible.toLocaleString('en')} of {count(matched.lines, 'line', 'lines')}
             </span>
         )}
         <SegmentedControl options={LEVELS} selected={level} onChange={({ value }) => onLevel(value as LevelFilter)} />
-        <span className={styles.spacer} />
-        <output className={`${styles.state} ${state.tone}`}>{state.label}</output>
+        <span className={panelStyles.spacer} />
+        <output className={`${panelStyles.state} ${state.tone}`}>{state.label}</output>
         {/* Named so focus can come back here when a control that was just used goes away */}
         {paused ? (
             <Button small secondary name="follow" onClick={onFollow}>
@@ -117,7 +117,7 @@ export const LogViewBar: FC<{
             </Button>
         )}
         <Checkbox dense label="Wrap" checked={wrap} onChange={({ checked }) => onWrap(checked)} />
-        <span className={styles.pair}>
+        <span className={panelStyles.pair}>
             <Button small secondary onClick={onCopy}>
                 {COPY_LABELS[copyState]}
             </Button>

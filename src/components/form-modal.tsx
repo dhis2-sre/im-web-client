@@ -2,7 +2,7 @@ import { Button, ButtonStrip, Modal, ModalActions, ModalContent, ModalTitle, Not
 import { useState } from 'react'
 import type { FC, ReactNode } from 'react'
 import { errorMessage } from '../utils/error-message.ts'
-import styles from './modal-fields.module.css'
+import modalStyles from './modal-fields.module.css'
 
 /* A dialog with fields, Cancel and one primary button. While onSubmit runs the dialog can't be closed, and
  * the fields get busy to disable themselves with. If it rejects, the reason shows under the fields and the
@@ -35,7 +35,7 @@ export const FormModal: FC<{
     return (
         <Modal onClose={busy ? undefined : onCancel}>
             <ModalTitle>{title}</ModalTitle>
-            <ModalContent className={styles.fields}>
+            <ModalContent className={modalStyles.fields}>
                 {children(busy)}
                 {error && (
                     <NoticeBox error title={errorTitle}>

@@ -19,7 +19,7 @@ import { GroupSelect } from './fields/group-select.tsx'
 import { NameInput } from './fields/name-input.tsx'
 import { PublicCheckbox } from './fields/public-checkbox.tsx'
 import { TtlSelect } from './fields/ttl-select.tsx'
-import styles from './form.module.css'
+import formStyles from './form.module.css'
 import { ParameterCard } from './parameter-card.tsx'
 import { SectionCard } from './section-card.tsx'
 
@@ -124,9 +124,9 @@ export const Dhis2V2Form: FC<{
     const ownName = useMemo(() => (mode === 'edit-preset' ? { name: deployment?.name, group: deployment?.groupName } : undefined), [mode, deployment])
 
     return (
-        <form className={styles.form} onSubmit={handleSubmit}>
+        <form className={formStyles.form} onSubmit={handleSubmit}>
             <SectionCard title="Basic information">
-                <div className={styles.grid}>
+                <div className={formStyles.grid}>
                     {mode === 'create' && <NameInput />}
                     {isPreset && <NameInput availabilityUrl="/presets/availability" helpText="Unique among the presets in the group" own={ownName} />}
                     {!isEdit && <GroupSelect />}
@@ -180,7 +180,7 @@ export const Dhis2V2Form: FC<{
                     {submitError}
                 </NoticeBox>
             )}
-            <div className={styles.actions}>
+            <div className={formStyles.actions}>
                 <Button primary disabled={shouldDisableSubmit} loading={submitting} type="submit">
                     {SUBMIT_LABELS[mode]}
                 </Button>

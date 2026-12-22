@@ -25,7 +25,8 @@ export const GroupModal: FC<{ group?: Group; onComplete: () => void; onCancel: (
         const shared = { namespace, hostname, description, deployable }
         // A new group leaves the cluster out when none is chosen; an edit says null, which clears it. A cleared
         // select holds an empty string, so truthiness rather than a null check
-        const data = group ? { ...shared, clusterId: clusterId ? Number(clusterId) : null } : { ...shared, name, ...(clusterId ? { clusterId: Number(clusterId) } : {}) }
+        const cluster = clusterId ? Number(clusterId) : undefined
+        const data = group ? { ...shared, clusterId: cluster ?? null } : { ...shared, name, ...(cluster !== undefined && { clusterId: cluster }) }
         await save({ data })
         alert.success(group ? `Saved ${group.name}` : `Created ${name}`)
         onComplete()
