@@ -1,31 +1,15 @@
 import { IconCheckmark16, IconCopy16, IconLaunch16 } from '@dhis2/ui'
-import { useEffect, useState } from 'react'
 import type { FC } from 'react'
+import { useCopy } from '../../../hooks/index.ts'
 import styles from './instance-url.module.css'
 
 /* An address to copy or open: the address, a link itself, followed by quiet icons for copying it
  * and opening it in a new tab. It is cut short with an ellipsis rather than wrapping; the copy
  * and the tooltip keep it whole. */
 export const InstanceUrl: FC<{ url: string }> = ({ url }) => {
-    const [copied, setCopied] = useState(false)
-
-    useEffect(() => {
-        if (!copied) {
-            return
-        }
-        const timeout = setTimeout(() => setCopied(false), 1500)
-        return () => clearTimeout(timeout)
-    }, [copied])
-
-    /* A refused clipboard (no permission) just leaves the icon unchanged. So does an insecure origin, where
-     * navigator.clipboard is missing altogether, which is why the call is made inside the promise. */
-    const copy = () =>
-        Promise.resolve()
-            .then(() => navigator.clipboard.writeText(url))
-            .then(
-                () => setCopied(true),
-                () => undefined
-            )
+    // A failed copy just leaves the icon unchanged
+    const { state, copy } = useCopy()
+    const copied = state === 'copied'
 
     return (
         <span className={styles.url}>
@@ -37,7 +21,7 @@ export const InstanceUrl: FC<{ url: string }> = ({ url }) => {
                 className={`${styles.icon} ${copied ? styles.copied : ''}`}
                 aria-label={copied ? 'Copied' : 'Copy URL'}
                 title={copied ? 'Copied' : 'Copy URL'}
-                onClick={copy}
+                onClick={() => copy(url)}
             >
                 {copied ? <IconCheckmark16 /> : <IconCopy16 />}
             </button>

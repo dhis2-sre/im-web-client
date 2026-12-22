@@ -4,11 +4,11 @@ import type { FC } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, useFormState } from 'react-final-form'
 import { ConfirmationModal, useActionAlert } from '../../../components/index.ts'
-import { useAuthAxios, useStack } from '../../../hooks/index.ts'
-import type { BulkDeploymentNameAvailability, Deployment, GroupsWithDatabases } from '../../../types/index.ts'
+import { useAuthAxios, useDatabaseLabels, useStack } from '../../../hooks/index.ts'
+import type { BulkDeploymentNameAvailability, Deployment } from '../../../types/index.ts'
+import { presetFormValues } from '../../instance-form/preset-values.ts'
 import { presetAddOns, presetSummary } from '../../presets/preset-summary.ts'
-import styles from '../styles.module.css'
-import { presetFormValues } from './preset-values.ts'
+import styles from './preset-picker.module.css'
 
 const BLANK = 'blank'
 const FIELDS_OWN_TO_THE_SECTION = ['presetName', 'saveAsPreset']
@@ -152,12 +152,7 @@ export const FillFromPreset: FC<{ presets?: Deployment[]; mainStackName: string;
         [changed, apply]
     )
 
-    const [{ data: databaseGroups }] = useAuthAxios<GroupsWithDatabases[]>('/databases', { manual: !presets?.length, autoCatch: true })
-    const databaseLabels = useMemo(
-        () =>
-            new Map((databaseGroups ?? []).flatMap(({ name: group, databases = [] }) => databases.map(({ id, name }) => [String(id), group ? `${group}/${name}` : (name ?? '')]))),
-        [databaseGroups]
-    )
+    const { labels: databaseLabels } = useDatabaseLabels(Boolean(presets?.length))
 
     const groups = useMemo(() => {
         const query = filter.trim().toLowerCase()

@@ -1,0 +1,33 @@
+.bulkFields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacers-dp16);
+    margin-bottom: var(--spacers-dp16);
+}
+
+.bulkPrefix {
+    flex: 1;
+    min-width: 200px;
+}
+
+.bulkPreview {
+    margin: 0 0 var(--spacers-dp16);
+    font-size: var(--text-md);
+    color: var(--colors-grey900);
+}
+
+.bulkTotals {
+    color: var(--colors-grey700);
+}
+
+/* Notices stack with a gap between them, and keep the fields below clear; an empty stack takes no room. */
+.bulkNotices {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp8);
+    margin-bottom: var(--spacers-dp16);
+}
+
+.bulkNotices:empty {
+    display: none;
+}

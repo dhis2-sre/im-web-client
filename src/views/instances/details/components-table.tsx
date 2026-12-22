@@ -4,6 +4,7 @@ import type { FC } from 'react'
 import { componentStatus, MomentFromNow, replicaStatus, StatusIndicator } from '../../../components/index.ts'
 import { InstanceComponent, InstanceComponentReplica } from '../../../types/index.ts'
 import { ParameterEntry } from '../../../utils/component-parameters.ts'
+import { grafanaLogsUrl } from '../../../utils/grafana-logs.ts'
 import { ComponentDrawer } from './component-drawer.tsx'
 import type { ComponentTab } from './component-drawer.tsx'
 import { ComponentOperationsMenu } from './component-operations-menu.tsx'
@@ -28,6 +29,7 @@ export const ComponentsTable: FC<{
      * replaced, while the log should carry on. The component is looked up by name so it stays live. */
     const [open, setOpen] = useState<{ component: string; tab: ComponentTab; replica?: string }>()
     const opened = components.find((component) => component.name === open?.component)
+    const grafanaUrl = (component: InstanceComponent) => grafanaLogsUrl({ namespace, instanceName, groupId, component: component.name })
     const view = (component: InstanceComponent) => setOpen({ component: component.name, tab: 'details' })
 
     const operations = (component: InstanceComponent, replica?: InstanceComponentReplica, replicaOnly?: boolean) => (
@@ -37,10 +39,9 @@ export const ComponentsTable: FC<{
             component={component}
             replica={replica}
             replicaOnly={replicaOnly}
-            namespace={namespace}
             instanceName={instanceName}
-            groupId={groupId}
             groupName={groupName}
+            grafanaUrl={grafanaUrl(component)}
             onChanged={onChanged}
             onShowLogs={(shown) => setOpen({ component: component.name, tab: 'logs', replica: shown.name })}
         />
@@ -130,9 +131,7 @@ export const ComponentsTable: FC<{
                     parameters={parametersByComponent[opened.name] ?? []}
                     initialTab={open.tab}
                     initialReplica={open.replica}
-                    namespace={namespace}
-                    instanceName={instanceName}
-                    groupId={groupId}
+                    grafanaUrl={grafanaUrl(opened)}
                     onClose={() => setOpen(undefined)}
                 />
             )}

@@ -21,7 +21,7 @@ The dev server needs `VITE_API_URL`. Copy `.env.example` to `.env` and set `CLAS
 
 **Before you say a change is done, run `yarn format`, `yarn lint`, `yarn build` and `yarn test`, and make sure all four pass.** The husky pre-commit hook runs format and lint too.
 
-`yarn oxlint` fails if the warning count goes above the `--max-warnings` cap in `package.json`. The remaining warnings are mostly clickable rows on the list pages and import cycles, in files the UI redesign is rewriting, so they get fixed as each screen is rebuilt rather than patched first and rewritten later. Don't add warnings, and when your change removes some, lower the cap to the new count.
+`yarn oxlint` fails if the warning count goes above the `--max-warnings` cap in `package.json`. The remaining warnings are mostly non-null assertions and effects with extra dependencies. Don't add warnings, and when your change removes some, lower the cap to the new count.
 
 ## Code style
 
@@ -42,13 +42,13 @@ Prettier and the linters enforce most of this. Follow it while writing so the fi
 - Call hooks at the top level only, and list every dependency in hook dependency arrays.
 - Give list items a stable `key` from the data, not the array index.
 - Don't define components inside other components.
-- Use real interactive elements: a `<button>` or `<Link>`, not a `<div onClick>`. Don't nest interactive elements (a button inside a clickable row, a link inside a button). The list pages break this today (see the oxlint warnings); don't add more.
+- Use real interactive elements: a `<button>` or `<Link>`, not a `<div onClick>`. Don't nest interactive elements (a button inside a clickable row, a link inside a button).
 - Talk to the API through `useAuthAxios` (`src/hooks/use-auth-axios.ts`), which adds auth and token refresh. Don't create axios instances. For a response read while it streams in, which axios can't do, use `authFetch` from the same file rather than `fetch`.
 - Types for API payloads come from `src/types/generated`. Never edit that folder; run `yarn generate-types`.
 
 ## Styling
 
-- Each component's styles go in a CSS module next to it (`thing.module.css`), imported as `styles`. Class names are camelCase.
+- Each component's styles go in a CSS module next to it (`thing.module.css`), imported as `styles`. Class names are camelCase. A layout several components share lives in one module, imported under its own name so it can't be mistaken for the component's own: `formStyles` from `instance-form/form.module.css`.
 - Every selector in a module must start with one of its own classes. A bare element selector (`td { … }`) in a module is global and leaks into the whole app.
 - Use the design tokens, not raw values: `var(--colors-*)`, `var(--spacers-dp*)` and `var(--elevations-*)` from `@dhis2/ui`, and `var(--text-*)` and `var(--layers-*)` from `src/tokens.css`. No hex colours.
 - Avoid `!important`. If the `@dhis2/ui` styles win, scope your selector more tightly first.

@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router-dom'
 import { DetailsTable, MetaFact, MetaLine, MomentFromNow, Mono, Page, Panel } from '../../components/index.ts'
 import { useAuthAxios } from '../../hooks/index.ts'
 import { Cluster } from '../../types/index.ts'
-import { EditClusterModal } from './edit-cluster-modal.tsx'
+import { ClusterModal } from './cluster-modal.tsx'
 
 /* When it last changed and whether it scales itself, in the database page's order. */
 const clusterFacts = (cluster: Cluster): Record<string, ReactNode> => ({
@@ -54,7 +54,7 @@ export const ClusterDetails: FC = () => {
             )}
 
             {showEditModal && cluster && (
-                <EditClusterModal
+                <ClusterModal
                     cluster={cluster}
                     onComplete={() => {
                         setShowEditModal(false)
