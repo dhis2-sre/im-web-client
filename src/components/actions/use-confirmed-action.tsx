@@ -11,9 +11,8 @@ export type ConfirmOptions = {
     /* The action on the confirm button, never a bare Confirm. */
     confirmLabel: string
     destructive?: boolean
-    /* The second tier, for deletes that cannot be undone: the user types the name to confirm, and the
-     * dialog lists what goes with it. */
-    typed?: { name: string; consequences?: string[] }
+    /* The second tier, for deletes that reach beyond the thing itself: the user types the name to confirm. */
+    typed?: { name: string }
 }
 
 type Pending = { options: ConfirmOptions; action: () => void }
@@ -36,7 +35,7 @@ export const useConfirmedAction = () => {
 
     const { title, message, confirmLabel, destructive, typed } = pending.options
     const modal = typed ? (
-        <TypedConfirmationModal title={title} name={typed.name} consequences={typed.consequences} confirmLabel={confirmLabel} onConfirm={accept} onCancel={cancel}>
+        <TypedConfirmationModal title={title} name={typed.name} confirmLabel={confirmLabel} onConfirm={accept} onCancel={cancel}>
             {message}
         </TypedConfirmationModal>
     ) : (

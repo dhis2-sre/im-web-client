@@ -161,8 +161,6 @@ export const InstanceActionsMenu: FC<InstanceActionsMenuProps> = ({
                                 "Deletes the instance and everything in it: its database, files and settings. Saved databases and presets aren't affected. This can't be undone.",
                             confirmLabel: 'Delete instance',
                             destructive: true,
-                            /* With one stack the instance is the stack, so listing it would only repeat the name. */
-                            typed: { name, consequences: instances.length > 1 ? instances.map((instance) => instance.stackName) : undefined },
                         },
                         onClick: remove,
                     },

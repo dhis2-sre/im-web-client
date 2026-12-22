@@ -18,10 +18,8 @@ export const deleteDeployment = async (page: Page, name: string, deployTimeout =
     await deleteItem.dispatchEvent('click')
 
     // Scope to the confirmation dialog. @dhis2/ui's Modal sets aria-modal="true" but not
-    // role="dialog" (see upstream issue), so we scope via the aria-modal attribute. Deleting an
-    // instance asks for its name to be typed out.
+    // role="dialog" (see upstream issue), so we scope via the aria-modal attribute.
     const confirmDialog = page.locator('[aria-modal="true"]')
-    await confirmDialog.getByLabel(`Type ${name} to confirm`).fill(name)
     await confirmDialog.getByRole('button', { name: 'Delete instance' }).dispatchEvent('click')
 
     await expect(page.getByTestId('dhis2-uicore-alertbar').getByText(`Deleted ${name}`, { exact: true })).toBeVisible({ timeout: 90000 })
