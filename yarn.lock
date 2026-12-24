@@ -5878,10 +5878,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"commander@npm:^14.0.2":
-  version: 14.0.3
-  resolution: "commander@npm:14.0.3"
-  checksum: 10c0/755652564bbf56ff2ff083313912b326450d3f8d8c85f4b71416539c9a05c3c67dbd206821ca72635bf6b160e2afdefcb458e86b317827d5cb333b69ce7f1a24
+"commander@npm:^15.1.0":
+  version: 15.1.0
+  resolution: "commander@npm:15.1.0"
+  checksum: 10c0/dd1013291d3e8779c726313616fa23174abc962182d0894ac73017c55d8b1ffe4a72401d91a1173974050536576896dc5279db07d37f929dbad469a16a12c54e
   languageName: node
   linkType: hard
 
@@ -7038,14 +7038,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fs-extra@npm:^11.3.3":
-  version: 11.3.3
-  resolution: "fs-extra@npm:11.3.3"
+"fs-extra@npm:^11.4.1":
+  version: 11.4.1
+  resolution: "fs-extra@npm:11.4.1"
   dependencies:
     graceful-fs: "npm:^4.2.0"
     jsonfile: "npm:^6.0.1"
     universalify: "npm:^2.0.0"
-  checksum: 10c0/984924ff4104e3e9f351b658a864bf3b354b2c90429f57aec0acd12d92c4e6b762cbacacdffb4e745b280adce882e1f980c485d9f02c453f769ab4e7fc646ce3
+  checksum: 10c0/15fafc34e0b6c1b59f0f92aae90b5fab44129ad7ebc1362cc593f2dec1d8a765b7b70b40e2bc779ee146f6ff13a736a065ddb991e5b597e294919ccb0c8ff834
   languageName: node
   linkType: hard
 
@@ -7303,7 +7303,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"handlebars@npm:^4.7.8, handlebars@npm:^4.7.9":
+"handlebars@npm:^4.7.10, handlebars@npm:^4.7.9":
   version: 4.7.10
   resolution: "handlebars@npm:4.7.10"
   dependencies:
@@ -7609,7 +7609,7 @@ __metadata:
     husky: "npm:^9.1.7"
     jest: "npm:^30.4.2"
     moment: "npm:^2.31.0"
-    openapi-typescript-codegen: "npm:^0.30.0"
+    openapi-typescript-codegen: "npm:^0.32.0"
     oxlint: "npm:^1.89.0"
     prettier: "npm:^3.8.3"
     pretty-bytes: "npm:^7.1.0"
@@ -9286,18 +9286,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"openapi-typescript-codegen@npm:^0.30.0":
-  version: 0.30.0
-  resolution: "openapi-typescript-codegen@npm:0.30.0"
+"openapi-typescript-codegen@npm:^0.32.0":
+  version: 0.32.0
+  resolution: "openapi-typescript-codegen@npm:0.32.0"
   dependencies:
     "@apidevtools/json-schema-ref-parser": "npm:^14.2.1"
     camelcase: "npm:^6.3.0"
-    commander: "npm:^14.0.2"
-    fs-extra: "npm:^11.3.3"
-    handlebars: "npm:^4.7.8"
+    commander: "npm:^15.1.0"
+    fs-extra: "npm:^11.4.1"
+    handlebars: "npm:^4.7.10"
   bin:
     openapi: bin/index.js
-  checksum: 10c0/6cff143fa5b574e1c3941ea4911f1859011ca2d7976e50375dd926b92d1745969a8086738f0eac96fbee8716963edd5b80675e3c539de5f6b1fc4b59e33611a5
+  checksum: 10c0/d90a44ff699aa57a25def3bab67ea82a935570703a60c048e2cc2c03874188d6e8129b27a1f631c82842eee01d98e82775e9bb1fe39a6bb328af28bd0f120243
   languageName: node
   linkType: hard
 
